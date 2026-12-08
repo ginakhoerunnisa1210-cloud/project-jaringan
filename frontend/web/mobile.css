@@ -1,0 +1,366 @@
+body.web-client #auth-form > .row2 { display: none !important; }
+body.web-client .auth-security { text-align: center; }
+body.web-client #chat-input,
+body.web-client #bid-amount { font-size: 16px; }
+body.web-client .mobile-account { display: none; }
+
+@media (max-width: 760px) {
+  body.web-client { overflow-x: hidden; }
+  body.web-client .login { min-height: 100dvh; padding: 8px; }
+  body.web-client .auth-shell {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    border-radius: 16px;
+  }
+  body.web-client .auth-story {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 13px 16px 10px;
+  }
+  body.web-client .story-top { gap: 8px; font-size: 14px; }
+  body.web-client .story-top .brand-mark { width: 30px; height: 30px; flex-basis: 30px; }
+  body.web-client .story-copy { margin-top: 6px; }
+  body.web-client .story-copy h1 { margin: 4px 0 0; font-size: 19px; line-height: 1.2; }
+  body.web-client .story-copy p,
+  body.web-client .auction-visual,
+  body.web-client .story-foot { display: none; }
+  body.web-client .auth-panel { padding: 15px 16px 17px; }
+  body.web-client .auth-heading { margin-bottom: 13px; }
+  body.web-client .auth-heading h2 { margin: 5px 0 3px; font-size: 20px; }
+  body.web-client .auth-heading p { font-size: 12px; }
+  body.web-client .tabs { margin-bottom: 13px; }
+  body.web-client .tab { padding: 7px 10px; }
+  body.web-client .login-card label { gap: 5px; margin-bottom: 9px; }
+  body.web-client .login-card input { padding-top: 10px; padding-bottom: 10px; }
+  body.web-client .login-card #auth-btn { min-height: 44px; margin-top: 2px; }
+  body.web-client .auth-security { margin-top: 10px; }
+
+  body.web-client #app {
+    display: block;
+    min-height: 100dvh;
+  }
+  body.web-client aside {
+    position: fixed;
+    z-index: 15;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: #fff;
+    color: var(--navy);
+    box-shadow: 0 -5px 20px #14274412;
+  }
+  body.web-client aside .brand,
+  body.web-client aside .side-label,
+  body.web-client aside .side-foot { display: none; }
+  body.web-client aside nav {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  body.web-client .nav,
+  body.web-client .mobile-account {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 2px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #748398;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 650;
+  }
+  body.web-client .nav.active {
+    background: #f0f5fc;
+    color: var(--navy);
+    box-shadow: inset 0 3px var(--gold);
+  }
+  body.web-client .nav-icon {
+    width: auto;
+    flex: 0 0 auto;
+    color: #73859c;
+    font-size: 18px;
+  }
+  body.web-client .nav > span:last-child,
+  body.web-client .mobile-account > span:last-child { display: block; }
+  body.web-client main {
+    min-height: 100dvh;
+    padding: 13px 12px calc(78px + env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+  body.web-client .page-header {
+    min-height: 0;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  body.web-client .page-header h2 { margin: 3px 0 0; font-size: 20px; }
+  body.web-client .page-header p { margin-top: 3px; font-size: 11px; }
+  body.web-client .header-actions { gap: 6px; }
+  body.web-client .connection-pill { padding: 6px 8px; font-size: 10px; }
+  body.web-client .header-actions .btn { min-height: 36px; padding: 7px 9px; }
+  body.web-client .section-heading {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  body.web-client .section-heading h3 { margin-top: 2px; font-size: 15px; }
+  body.web-client .rooms-heading p,
+  body.web-client #bal .stat small { display: none; }
+  body.web-client .section-count { padding: 5px 7px; font-size: 9px; }
+  body.web-client .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  body.web-client .stat {
+    min-height: 64px;
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: 11px;
+  }
+  body.web-client .stat:first-child { grid-column: 1 / -1; }
+  body.web-client .stat-icon { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
+  body.web-client .stat-icon svg { width: 17px; height: 17px; }
+  body.web-client .stat b { font-size: clamp(13px, 4vw, 17px); line-height: 1.25; }
+  body.web-client .stat span { margin-top: 2px; font-size: 9px; }
+  body.web-client .topup-panel { grid-template-columns: minmax(0,1fr); gap: 8px; padding: 10px; margin: -8px 0 17px; }
+  body.web-client .topup-copy { gap: 8px; }
+  body.web-client .topup-icon { width: 30px; height: 30px; flex-basis: 30px; border-radius: 8px; font-size: 19px; }
+  body.web-client .topup-copy b { font-size: 11px; }
+  body.web-client .topup-copy span { font-size: 10px; }
+  body.web-client .topup-actions { justify-content: space-between; gap: 7px; }
+  body.web-client .topup-actions .btn { min-height: 36px; padding: 7px 10px; font-size: 10px; }
+  body.web-client .topup-locked { max-width: 190px; text-align: right; font-size: 9px; }
+  body.web-client .topup-form { grid-template-columns: minmax(0,1fr); gap: 8px; padding-top: 9px; }
+  body.web-client .topup-form label { gap: 5px; font-size: 10px; }
+  body.web-client .topup-form input { min-height: 44px; padding: 10px; font-size: 16px; }
+  body.web-client .topup-form-actions { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 7px; }
+  body.web-client .topup-form-actions .btn { min-height: 40px; padding: 7px 8px; font-size: 10px; }
+  body.web-client .topup-form .err { font-size: 10px; }
+  body.web-client .rooms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.web-client .room { gap: 8px; padding: 9px; border-radius: 11px; }
+  body.web-client .room .rtop { align-items: flex-start; gap: 5px; }
+  body.web-client .room .rtop > b { font-size: 11px; line-height: 1.3; }
+  body.web-client .room .badge { gap: 4px; padding: 4px 6px; font-size: 8px; }
+  body.web-client .room .badge::before { width: 5px; height: 5px; }
+  body.web-client .cover { height: 92px; flex-basis: 92px; border-radius: 8px; font-size: 9px; }
+  body.web-client .cover::before { width: 65px; height: 65px; }
+  body.web-client .cover::after { width: 31px; height: 31px; border-radius: 9px; }
+  body.web-client .room-item { min-height: 0; gap: 3px; }
+  body.web-client .room-item strong { font-size: 11px; line-height: 1.3; }
+  body.web-client .room-item .muted { font-size: 9px; line-height: 1.4; }
+  body.web-client .room-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-top: 7px;
+  }
+  body.web-client .participant-total { font-size: 9px; }
+  body.web-client .room-foot .btn { width: 100%; min-height: 34px; padding: 5px; font-size: 9px; }
+  body.web-client .empty { min-height: 120px; padding: 18px 12px; }
+
+  body.web-client .room-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 11px;
+  }
+  body.web-client .room-header > div:first-child { min-width: 0; }
+  body.web-client .room-header p { display: none; }
+  body.web-client .hbtns { width: auto; gap: 6px; }
+  body.web-client .hbtns .btn { min-height: 36px; padding: 6px 8px; font-size: 10px; }
+  body.web-client .started { padding: 7px 9px; margin: 0 0 8px; font-size: 10px; line-height: 1.4; }
+  body.web-client .wgrid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  body.web-client .col { gap: 8px; }
+  body.web-client #w-item { padding: 11px; }
+  body.web-client .bigimg { height: clamp(112px, 22vh, 160px); border-radius: 9px; }
+  body.web-client #w-item h3 { margin: 9px 0 4px !important; font-size: 16px; }
+  body.web-client #w-item > .muted { font-size: 11px; line-height: 1.45; }
+  body.web-client .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+  body.web-client .fact { padding: 7px 8px; font-size: 9px; }
+  body.web-client .fact b { font-size: 11px; }
+  body.web-client .participant-card { padding: 10px; }
+  body.web-client .statusbox { padding: 7px 9px; margin-bottom: 7px; font-size: 10px; line-height: 1.4; }
+  body.web-client .participant-details > summary,
+  body.web-client .chat-card > summary { cursor: pointer; list-style: none; }
+  body.web-client .participant-details > summary::-webkit-details-marker,
+  body.web-client .chat-card > summary::-webkit-details-marker { display: none; }
+  body.web-client .participant-details > summary::after,
+  body.web-client .chat-card > summary::after {
+    content: "+";
+    margin-left: auto;
+    color: #73859c;
+    font-size: 17px;
+    line-height: 1;
+  }
+  body.web-client .participant-details[open] > summary::after,
+  body.web-client .chat-card[open] > summary::after { content: "−"; }
+  body.web-client .participant-details .card-heading,
+  body.web-client .chat-card .card-heading { margin: 0; }
+  body.web-client .participant-details .card-heading h3,
+  body.web-client .chat-card .card-heading h3 { font-size: 13px; }
+  body.web-client .count-pill { padding: 4px 7px; font-size: 9px; }
+  body.web-client .person { gap: 6px; padding: 7px 1px; font-size: 10px; }
+  body.web-client .person-avatar { width: 25px; height: 25px; flex-basis: 25px; }
+  body.web-client .activity-card { padding: 10px; }
+  body.web-client #r-bids { max-height: 132px; overflow-y: auto; overscroll-behavior: contain; }
+  body.web-client .bidrow { padding: 7px 1px; font-size: 10px; }
+  body.web-client #r-live {
+    grid-column: 1 / -1;
+    padding: 11px;
+    border-radius: 12px;
+  }
+  body.web-client .wgrid.live-layout > .col { display: contents; }
+  body.web-client .wgrid.live-layout #r-live { grid-row: 1; }
+  body.web-client .wgrid.live-layout #w-item { grid-row: 2; }
+  body.web-client .wgrid.live-layout .participant-card { grid-row: 3; }
+  body.web-client .wgrid.live-layout #r-bids-card { grid-row: 4; }
+  body.web-client .wgrid.live-layout .chat-card { grid-row: 5; }
+  body.web-client .live-kicker { margin-bottom: 8px; font-size: 8px; }
+  body.web-client .livetop { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 7px; }
+  body.web-client .timer-panel { padding: 8px; }
+  body.web-client .timer { font-size: clamp(25px, 8vw, 33px); }
+  body.web-client .timer-caption { font-size: 8px; }
+  body.web-client .pricebox { min-width: 0; padding: 9px; }
+  body.web-client .price { margin: 3px 0; font-size: clamp(20px, 6vw, 27px); }
+  body.web-client .pricebox .small:first-child { font-size: 8px; line-height: 1.35; }
+  body.web-client .pricebox .small:last-child { font-size: 9px; overflow-wrap: anywhere; }
+  body.web-client .bidform { gap: 7px; margin-top: 10px; }
+  body.web-client .bid-label { font-size: 10px; }
+  body.web-client .bidform input { min-height: 44px; padding: 10px; font-size: 16px; }
+  body.web-client .bid-actions { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 7px; }
+  body.web-client .bid-actions .btn { min-height: 44px; padding: 7px 5px; font-size: 10px; }
+  body.web-client #bid-hint { margin-top: 7px; font-size: 9px; }
+  body.web-client #bid-msg { margin-top: 5px; font-size: 10px; }
+  body.web-client .chat-card { padding: 10px; }
+  body.web-client .chatlog { height: min(22vh, 180px); min-height: 105px; gap: 6px; padding: 8px; margin-bottom: 7px; }
+  body.web-client .msg { padding: 6px 8px; font-size: 10px; }
+  body.web-client .chatform { gap: 6px; }
+  body.web-client .chatform input { min-height: 42px; padding: 8px; font-size: 16px; }
+  body.web-client .chatform .btn { min-height: 42px; padding: 6px 9px; }
+  body.web-client .result { padding: 15px 7px; }
+  body.web-client .result .trophy { width: 43px; height: 43px; margin-bottom: 8px; border-radius: 14px; font-size: 20px; }
+  body.web-client .result h3 { font-size: 17px; }
+  body.web-client .result .final { font-size: 22px; }
+
+  body.web-client .history-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+  body.web-client .history-metric { min-width: 0; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px; border-radius: 9px; }
+  body.web-client .metric-icon { width: 28px; height: 28px; flex-basis: 28px; border-radius: 8px; font-size: 14px; }
+  body.web-client .history-metric strong { font-size: 15px; }
+  body.web-client .history-metric span { font-size: 8px; line-height: 1.3; }
+  body.web-client .tablecard { margin-bottom: 9px; border-radius: 11px; }
+  body.web-client .table-heading { gap: 7px; padding: 11px 12px 8px; }
+  body.web-client .table-heading h3 { font-size: 12px; }
+  body.web-client .table-heading p { font-size: 9px; }
+  body.web-client .table-icon { width: 30px; height: 30px; flex-basis: 30px; }
+  body.web-client .scrollx { max-width: 100%; overflow: visible; }
+  body.web-client .scrollx table { display: block; width: 100%; white-space: normal; }
+  body.web-client .scrollx thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.web-client .scrollx tbody { display: grid; gap: 0; padding: 0 10px 8px; }
+  body.web-client .scrollx tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+    padding: 7px 0;
+    border-top: 1px solid #edf0f5;
+  }
+  body.web-client .scrollx td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 2px;
+    border: 0;
+    font-size: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body.web-client .scrollx td::before {
+    color: #8290a2;
+    content: "Informasi";
+    font-size: 8px;
+    font-weight: 750;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  body.web-client #h-rooms td:nth-child(1)::before { content: "Room"; }
+  body.web-client #h-rooms td:nth-child(2)::before { content: "Barang"; }
+  body.web-client #h-rooms td:nth-child(3)::before { content: "Hasil"; }
+  body.web-client #h-rooms td:nth-child(4)::before { content: "Bid terakhir"; }
+  body.web-client #h-rooms td:nth-child(5)::before { content: "Harga akhir"; }
+  body.web-client #h-rooms td:nth-child(6) { grid-column: 1 / -1; align-items: flex-end; }
+  body.web-client #h-rooms td:nth-child(6)::before { content: ""; }
+  body.web-client #h-tx td:nth-child(1)::before { content: "Waktu"; }
+  body.web-client #h-tx td:nth-child(2)::before { content: "Transaksi"; }
+  body.web-client #h-tx td:nth-child(3)::before { content: "Room"; }
+  body.web-client #h-tx td:nth-child(4)::before { content: "Jumlah"; }
+  body.web-client #h-tx td:nth-child(5)::before { content: "Saldo setelah"; }
+  body.web-client #h-tx td:nth-child(6)::before { content: "Ditahan setelah"; }
+  body.web-client .scrollx td[colspan] { grid-column: 1 / -1; text-align: center; }
+  body.web-client .scrollx td[colspan]::before { display: none; }
+  body.web-client .history-empty { min-height: 110px; }
+  body.web-client .history-transactions { margin-top: 9px; }
+  body.web-client #toast { right: 10px; bottom: calc(70px + env(safe-area-inset-bottom)); max-width: calc(100vw - 20px); }
+  body.web-client .modal { padding: 12px; }
+  body.web-client .modal-card { width: 100%; max-height: 84dvh; padding: 15px; }
+  body.web-client .modal-card.xl { width: 100%; }
+  body.web-client .mobile-account-modal .account-card { padding: 15px; }
+  body.web-client .account-profile { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+  body.web-client .account-profile .profile-avatar { margin: 0; }
+  body.web-client .account-profile > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+  body.web-client .account-profile b { overflow-wrap: anywhere; color: var(--navy); }
+  body.web-client .account-profile .on { color: var(--ok); }
+  body.web-client .account-profile .off { color: var(--bad); }
+  body.web-client .account-balance { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #f8fafd; }
+  body.web-client .account-balance b { overflow-wrap: anywhere; color: var(--navy); font-size: 14px; }
+  body.web-client .account-logout { width: 100%; min-height: 44px; margin-top: 12px; }
+
+  @supports selector(body:has(input:focus)) {
+    body.web-client .app:has(#chat-form:focus-within, #bid-form:focus-within) aside { transform: translateY(110%); }
+  }
+}
+
+@media (max-width: 380px) {
+  body.web-client main { padding-right: 9px; padding-left: 9px; }
+  body.web-client .stats { gap: 6px; }
+  body.web-client .stat { gap: 6px; padding: 7px; }
+  body.web-client .stat-icon { width: 28px; height: 28px; flex-basis: 28px; }
+  body.web-client .rooms { gap: 6px; }
+  body.web-client .room { padding: 7px; }
+  body.web-client .room .badge { max-width: 82px; white-space: normal; }
+  body.web-client .room-foot .btn { font-size: 8px; }
+  body.web-client .history-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.web-client .history-metric:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.web-client aside { transition: none !important; }
+}

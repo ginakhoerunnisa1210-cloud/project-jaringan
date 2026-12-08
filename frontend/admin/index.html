@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Auction Room – Admin</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<section id="login" class="login">
+  <form id="login-form" class="card login-card" autocomplete="off">
+    <div class="logo">◆</div><h1>Auction Room</h1><p class="muted">Panel Admin – Sistem Lelang Online</p>
+    <div class="row2"><label>IP Server<input id="host" value="127.0.0.1" required></label>
+    <label>Port<input id="port" type="number" value="5555" required></label></div>
+    <label>Username<input id="username" value="admin" required></label>
+    <label>Password<input id="password" type="password" required></label>
+    <div id="login-err" class="err" hidden></div>
+    <button class="btn primary" id="login-btn">Masuk</button>
+  </form>
+</section>
+
+<div id="app" class="app" hidden>
+  <aside>
+    <div class="brand"><span class="logo sm">◆</span> Auction Room</div>
+    <nav><button class="nav active" data-view="dashboard">▦ Dashboard</button>
+    <button class="nav" data-view="rooms">☰ Room Lelang</button>
+    <button class="nav" data-view="history">☷ Riwayat</button></nav>
+    <div class="side-foot"><div class="muted small">Masuk sebagai</div><b id="me"></b>
+    <div class="small conn on" id="conn">● Terhubung ke server</div><button class="btn ghost" id="logout">Keluar</button></div>
+  </aside>
+  <main>
+    <div id="banner" class="banner" hidden></div>
+    <header><h2 id="title">Dashboard</h2><button class="btn primary" id="new-room">+ Buat Room</button></header>
+    <section id="v-dashboard">
+      <div class="stats" id="stats"></div>
+      <div class="card"><h3>Aktivitas Terbaru</h3><div id="recent"></div></div>
+    </section>
+    <section id="v-rooms" hidden>
+      <div class="card tablecard"><table><thead><tr><th>ID</th><th>Room</th><th>Status</th><th>Peserta</th><th>Barang</th><th class="right">Aksi</th></tr></thead>
+      <tbody id="rooms-body"></tbody></table><div id="rooms-empty" class="empty" hidden>Belum ada room. Klik “+ Buat Room”.</div></div>
+    </section>
+    <section id="v-history" hidden>
+      <div class="card tablecard"><h3 class="pad">Riwayat Lelang</h3><div class="scrollx"><table><thead><tr><th>ID</th><th>Room</th><th>Barang</th><th>Peserta</th><th>Bid</th><th>Status</th><th>Pemenang</th><th>Harga akhir</th><th>Selesai</th><th></th></tr></thead><tbody id="ah-rooms"></tbody></table></div></div>
+      <div class="card tablecard" style="margin-top:16px"><h3 class="pad">Riwayat Transaksi Saldo (semua peserta)</h3><div class="scrollx"><table><thead><tr><th>Waktu</th><th>Peserta</th><th>Jenis</th><th>Room</th><th class="right">Jumlah</th><th class="right">Saldo setelah</th><th class="right">Ditahan setelah</th></tr></thead><tbody id="ah-tx"></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="m-room" hidden><form class="card modal-card" id="room-form">
+  <h3>Buat Room Lelang</h3><label>Nama / ID Room<input id="room-name" maxlength="60" required placeholder="mis. Lelang Headphone"></label>
+  <div class="actions"><button type="button" class="btn ghost" data-close>Batal</button><button class="btn primary">Buat</button></div>
+</form></div>
+
+<div class="modal" id="m-item" hidden><form class="card modal-card wide" id="item-form">
+  <h3>Tambah Barang – <span id="item-room"></span></h3>
+  <div class="split">
+    <div class="fields">
+      <label>Nama barang<input id="i-name" maxlength="100" required></label>
+      <label>Deskripsi<textarea id="i-desc" rows="3" maxlength="2000"></textarea></label>
+      <div class="row2"><label>Harga awal (Rp)<input id="i-start" type="number" min="0" step="1" required></label>
+      <label>Kelipatan (Rp)<input id="i-step" type="number" min="1" step="1" required></label></div>
+      <label>Durasi lelang (menit)<input id="i-dur" type="number" min="1" step="1" value="5" required></label>
+      <label>Foto barang<input id="i-photo" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+    </div>
+    <div class="preview"><div class="muted small">Preview</div>
+      <div class="pv-img" id="pv-img">Belum ada foto</div><b id="pv-name">Nama barang</b>
+      <div class="muted small" id="pv-desc">Deskripsi barang</div>
+      <dl><dt>Harga awal</dt><dd id="pv-start">Rp0</dd><dt>Kelipatan</dt><dd id="pv-step">Rp0</dd><dt>Durasi</dt><dd id="pv-dur">5 menit</dd></dl></div>
+  </div>
+  <div id="item-err" class="err" hidden></div>
+  <div class="actions"><button type="button" class="btn ghost" data-close>Batal</button><button class="btn primary">Simpan Barang</button></div>
+</form></div>
+<div class="modal" id="m-people" hidden><div class="card modal-card"><h3>Peserta – <span id="people-room"></span></h3>
+  <div id="people-list"></div><div class="actions"><button type="button" class="btn ghost" data-close>Tutup</button></div></div></div>
+<div class="modal" id="m-confirm" hidden><div class="card modal-card"><h3 id="c-title">Konfirmasi</h3><p id="c-text"></p><div class="actions"><button class="btn ghost" id="c-no">Batal</button><button class="btn primary" id="c-yes">Ya, lanjutkan</button></div></div></div>
+<div class="modal" id="m-detail" hidden><div class="card modal-card xl">
+  <div class="dhead"><div><h3 id="dt-title" style="display:inline"></h3> <span id="dt-badge"></span></div><button type="button" class="btn ghost sm" data-close>Tutup</button></div>
+  <div class="dgrid">
+    <div><div id="dt-item"></div>
+      <div id="dt-live" class="livebox" hidden><div><div class="muted small">Sisa waktu</div><div class="timer" id="dt-timer">--:--</div></div><div class="pricebox"><div class="muted small">Harga tertinggi</div><div class="price" id="dt-high">—</div><div class="small" id="dt-leader"></div></div></div>
+      <div id="dt-result"></div><div class="dbtns" id="dt-btns"></div>
+      <h4>Riwayat Penawaran</h4><div id="dt-bids" class="scroll"></div></div>
+    <div><h4>Peserta (<span id="dt-count">0</span>)</h4><div id="dt-people" class="scroll short"></div>
+      <h4>Live Chat</h4><div id="dt-chat" class="chatlog"></div>
+      <form id="dt-chat-form" class="chatform"><input id="dt-chat-input" maxlength="500" placeholder="Pesan sebagai Admin..." autocomplete="off"><button class="btn primary">Kirim</button></form></div>
+  </div></div></div>
+<div id="toast" hidden></div>
+<script src="script.js"></script></body></html>

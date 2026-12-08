@@ -1,0 +1,55 @@
+:root{--navy:#14213d;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f4f6fa;--accent:#e09f3e;--accent-d:#c9862a;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+[hidden]{display:none!important}h1,h2,h3{margin:0}.muted{color:var(--muted)}.small{font-size:12px}.right{text-align:right}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:12px;color:#374151;margin-bottom:10px}
+input,textarea{font:inherit;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-weight:400}
+input:focus,textarea:focus{outline:2px solid #e09f3e55;border-color:var(--accent)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);color:#1b1b1b}.btn.primary:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:inherit}.btn.danger{background:#fee2e2;color:var(--bad)}.btn.sm{padding:5px 10px;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px #0000000a}
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--navy),#22345f)}
+.login-card{width:380px;padding:28px}.login-card h1{font-size:22px}.login-card p{margin:2px 0 18px}.login-card .btn{width:100%;margin-top:6px}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-size:20px;margin-bottom:10px}.logo.sm{width:26px;height:26px;font-size:13px;margin:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2 label:first-child:has(#host){grid-column:auto}
+.err{background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:8px;margin:6px 0;font-size:13px}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#e5e7eb;padding:18px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:16px}
+nav{display:flex;flex-direction:column;gap:4px}.nav{background:none;border:0;color:#cbd5e1;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.nav:hover{background:#ffffff14}.nav.active{background:#ffffff1f;color:#fff;font-weight:600}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}.side-foot .btn{color:#e5e7eb;border-color:#ffffff30}
+main{padding:22px 28px;overflow:auto}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.stat b{display:block;font-size:26px}.stat span{color:var(--muted);font-size:12px}
+.card h3{margin-bottom:10px;font-size:15px}
+.tablecard{padding:0;overflow:hidden}table{width:100%;border-collapse:collapse}
+th{background:#f9fafb;text-align:left;font-size:12px;color:var(--muted);padding:10px 14px}td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.wait{background:#fef3c7;color:#92400e}.ready{background:#dbeafe;color:#1e40af}.run{background:#dcfce7;color:#166534}.done{background:#e5e7eb;color:#374151}
+.itemcell{display:flex;align-items:center;gap:10px}.thumb{width:42px;height:42px;border-radius:8px;background:#eef0f4;object-fit:cover;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.empty{padding:34px;text-align:center;color:var(--muted)}.act{display:flex;gap:6px;justify-content:flex-end}
+.recent-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.recent-row:first-child{border-top:0}
+.modal{position:fixed;inset:0;background:#0f172a80;display:grid;place-items:center;padding:20px;z-index:5}
+.modal-card{width:420px;max-height:92vh;overflow:auto}.modal-card.wide{width:780px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.split{display:grid;grid-template-columns:1fr 250px;gap:20px}
+.preview{background:#f9fafb;border:1px dashed #d1d5db;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-self:start}
+.pv-img{height:140px;border-radius:8px;background:#e5e7eb center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:12px}
+dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}dt{color:var(--muted)}dd{margin:0;font-weight:600;text-align:right}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:11px 16px;border-radius:10px;z-index:9;box-shadow:0 6px 20px #0004}#toast.bad{background:var(--bad)}
+.dot{width:9px;height:9px;border-radius:50%;background:#9ca3af;display:inline-block}.dot.on{background:var(--ok)}
+/* ---- tambahan Tahap 6-8 (dipakai Admin; Client meng-import file ini) ---- */
+.banner{background:#fef3c7;color:#92400e;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-weight:600}
+.conn.on{color:#86efac}.conn.off{color:#fca5a5}.pad{padding:16px 16px 6px}.scrollx{overflow:auto}
+.modal-card.xl{width:min(980px,96vw)}.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.dgrid h4{margin:14px 0 8px}.scroll{max-height:200px;overflow:auto}.scroll.short{max-height:140px}
+.livebox{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;background:#f9fafb;border-radius:10px;padding:12px;margin:10px 0}
+.timer{font:700 34px/1.1 ui-monospace,Consolas,monospace;color:var(--navy)}.timer.low{color:var(--bad)}.pricebox{text-align:right}.price{font-size:22px;font-weight:800;color:#b45309;word-break:break-all}
+.dbtns{display:flex;gap:8px;margin:10px 0}.ok{background:#dcfce7;color:#166534;padding:8px 10px;border-radius:8px;font-size:13px}
+.bidrow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.bidrow:first-child{border-top:0}.bidrow.top{font-weight:700;color:#b45309}
+.chatlog{height:210px;overflow:auto;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.msg{font-size:13px;line-height:1.35;word-break:break-word}.msg .t{color:var(--muted);font-size:11px;margin-left:6px}.msg.admin b{color:#b45309}.msg.system{color:#6b7280;font-style:italic}
+.chatform{display:flex;gap:8px}.chatform input{flex:1}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}.app{grid-template-columns:72px 1fr}aside .brand,.side-foot>*:not(.btn){display:none}.nav{font-size:0}.nav::first-letter{font-size:16px}}
+#m-confirm{z-index:30}   /* dialog konfirmasi harus selalu di atas modal lain (mis. Detail lelang) */

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auction Room – Peserta</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<section id="auth" class="login">
+  <div class="auth-shell">
+    <section class="auth-story" aria-label="Tentang Auction Room">
+      <div class="story-top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 4 6 6M3 21l8-8m-3-3 6 6m-2-9 5 5M4 17l3 3m7-16 6 6-4 4-6-6z"/></svg></span><span>Auction Room</span></div>
+      <div class="story-copy">
+        <span class="eyebrow">LELANG, LANGSUNG, TERPERCAYA</span>
+        <h1>Temukan barang istimewa. Ajukan penawaran terbaik.</h1>
+        <p>Ruang lelang real-time untuk mengikuti barang pilihan, memantau penawaran, dan berinteraksi langsung dengan peserta lain.</p>
+      </div>
+      <div class="auction-visual" aria-hidden="true">
+        <div class="visual-glow"></div><div class="visual-card visual-back"></div>
+        <div class="visual-card visual-front"><span class="visual-label">PENAWARAN TERBAIK</span><strong>Nilai yang tepat,<br>pada waktu yang tepat.</strong><span class="visual-rule"></span><span class="visual-foot">LIVE AUCTION <i></i></span></div>
+        <div class="visual-stamp"><span>AR</span><small>EST.<br>2024</small></div>
+      </div>
+      <div class="story-foot"><span>Transparan di setiap penawaran</span><span>·</span><span>Terhubung langsung ke server</span></div>
+    </section>
+    <div class="auth-panel">
+      <form id="auth-form" class="login-card" autocomplete="off">
+        <div class="auth-heading"><span class="eyebrow">SELAMAT DATANG</span><h2>Masuk ke akun Anda</h2><p class="muted">Lanjutkan ke ruang lelang pilihan Anda.</p></div>
+        <div class="tabs"><button type="button" class="tab active" data-mode="login">Masuk</button><button type="button" class="tab" data-mode="register">Daftar</button></div>
+        <div class="row2"><label>IP Server<input id="host" value="127.0.0.1" required></label><label>Port<input id="port" type="number" value="5555" required></label></div>
+        <label class="field-icon">Username<input id="username" required placeholder="Masukkan username" autocomplete="username"></label>
+        <label class="field-icon">Password<input id="password" type="password" required placeholder="Masukkan password" autocomplete="current-password"></label>
+        <label id="confirm-wrap" class="field-icon" hidden>Ulangi password<input id="confirm" type="password" placeholder="Konfirmasi password" autocomplete="new-password"></label>
+        <label id="bal-wrap" hidden>Saldo awal (Rp)<input id="balance" inputmode="numeric" placeholder="mis. 5000000"><span class="hint">Ditentukan satu kali saat mendaftar, tidak dapat diubah, dan tidak ada fitur top up.</span></label>
+        <div id="auth-msg" class="err" hidden></div>
+        <button class="btn primary" id="auth-btn">Masuk</button>
+        <p class="auth-security"><span class="security-dot"></span> Terhubung ke server Auction Room</p>
+      </form>
+    </div>
+  </div>
+</section>
+<div id="app" class="app" hidden>
+  <aside>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 4 6 6M3 21l8-8m-3-3 6 6m-2-9 5 5M4 17l3 3m7-16 6 6-4 4-6-6z"/></svg></span><span>Auction Room</span></div>
+    <div class="side-label">MENU PESERTA</div>
+    <nav><button class="nav active" data-view="dashboard"><span class="nav-icon" aria-hidden="true">⌂</span><span>Beranda</span></button><button class="nav" data-view="wait" id="nav-wait" hidden><span class="nav-icon" aria-hidden="true">◷</span><span>Room</span></button><button class="nav" data-view="history"><span class="nav-icon" aria-hidden="true">↗</span><span>Riwayat</span></button><button type="button" class="mobile-account" id="mobile-account"><span class="nav-icon" aria-hidden="true">◉</span><span>Akun</span></button></nav>
+    <div class="side-foot"><div class="profile-avatar" aria-hidden="true">AR</div><div class="muted small">PESERTA</div><b id="me"></b><div class="small" id="acct">Akun aktif</div>
+      <div class="side-connection"><span class="connection-dot"></span><span class="small conn on" id="conn">Terhubung ke server</span></div><button class="btn ghost" id="logout"><span aria-hidden="true">↪</span> Keluar</button></div>
+  </aside>
+  <main>
+    <div id="banner" class="banner" hidden></div>
+    <section id="v-dashboard">
+      <header class="page-header"><div><span class="eyebrow">AREA PESERTA</span><h2 id="greet"></h2><p class="muted">Pantau saldo dan temukan ruang lelang yang sedang berlangsung.</p></div><div class="header-actions"><div class="connection-pill"><span class="connection-dot"></span><span id="server-label">Server aktif</span></div><button class="btn ghost" id="reload"><span aria-hidden="true">↻</span> Muat ulang</button></div></header>
+      <div class="section-heading"><div><span class="eyebrow">RINGKASAN AKUN</span><h3>Saldo Anda</h3></div><span class="muted small">Informasi saldo diperbarui dari server</span></div>
+      <div class="stats" id="bal"></div>
+      <div class="card topup-panel" id="topup-panel">
+        <div class="topup-copy"><span class="topup-icon" aria-hidden="true">＋</span><div><b>Perlu saldo tambahan?</b><span>Saldo tersedia: <strong id="topup-available">—</strong></span></div></div>
+        <div class="topup-actions"><button type="button" class="btn primary" id="topup-open">Tambah Saldo</button><span class="topup-locked" id="topup-locked" hidden>Tambah saldo hanya tersedia sebelum bergabung ke room.</span></div>
+        <form class="topup-form" id="topup-form" hidden><label for="topup-amount">Nominal tambah saldo (Rp)<input id="topup-amount" inputmode="numeric" autocomplete="off" placeholder="Masukkan nominal positif"></label><div class="topup-form-actions"><button type="button" class="btn ghost" id="topup-cancel">Batal</button><button type="submit" class="btn primary" id="topup-submit">Konfirmasi tambah saldo</button></div><div class="err" id="topup-message" hidden></div></form>
+      </div>
+      <div class="section-heading rooms-heading"><div><span class="eyebrow">TEMUKAN LELANG</span><h3>Daftar Room Lelang</h3><p class="muted">Pilih room untuk melihat detail barang dan bergabung dalam penawaran.</p></div><span class="section-count" id="room-count"></span></div>
+      <div class="rooms" id="rooms"></div>
+    </section>
+    <section id="v-wait" hidden>
+      <header class="page-header room-header"><div><span class="eyebrow">RUANG LELANG</span><h2 id="w-title"></h2><p class="muted">Informasi barang, peserta, dan aktivitas room secara langsung.</p></div><div class="hbtns"><span id="w-badge"></span><button class="btn ghost" id="leave">Keluar Room</button></div></header>
+      <div id="w-started" class="started" hidden></div>
+      <div class="wgrid" id="wgrid">
+        <div class="col">
+          <div class="card" id="w-item"></div>
+          <div class="card" id="r-live" hidden>
+            <div class="live-kicker"><span class="live-indicator"></span> PENAWARAN LANGSUNG</div>
+            <div class="livetop"><div class="timer-panel"><div class="muted small">Sisa waktu lelang</div><div class="timer" id="timer">--:--</div><div class="timer-caption">Waktu mengikuti server</div></div>
+              <div class="pricebox"><div class="muted small">HARGA TERTINGGI SAAT INI</div><div class="price" id="highest">—</div><div class="small" id="leader"></div></div></div>
+            <form id="bid-form" class="bidform"><label class="bid-label" for="bid-amount">Nominal penawaran</label><input id="bid-amount" inputmode="numeric" placeholder="Nominal penawaran" autocomplete="off"><div class="bid-actions"><button type="button" class="btn ghost" id="bid-min">Bid Minimum</button><button class="btn primary" id="bid-btn">Ajukan Bid</button></div></form>
+            <div class="small muted" id="bid-hint"></div><div class="small" id="bid-msg"></div>
+          </div>
+          <div class="card" id="r-result" hidden></div>
+        </div>
+        <div class="col">
+          <div class="card participant-card"><div class="statusbox" id="w-status"></div><details class="participant-details"><summary class="card-heading"><h3>Peserta</h3><span class="count-pill"><span id="w-count">0</span> online / bergabung</span></summary><div id="w-people"></div></details></div>
+          <div class="card activity-card" id="r-bids-card" hidden><div class="card-heading"><h3>Riwayat Penawaran</h3><span class="activity-mark" aria-hidden="true">↗</span></div><div id="r-bids"></div></div>
+          <details class="card chat-card"><summary class="card-heading"><div><h3>Live Chat</h3><span class="muted small">Percakapan peserta room ini</span></div><span class="chat-live"><i></i> LIVE</span></summary><div id="chat-log" class="chatlog"></div>
+            <form id="chat-form" class="chatform"><input id="chat-input" maxlength="500" placeholder="Tulis pesan..." autocomplete="off"><button class="btn primary"><span>Kirim</span><span aria-hidden="true">↑</span></button></form>
+        </details></div>
+      </div>
+    </section>
+    <section id="v-history" hidden>
+      <header class="page-header"><div><span class="eyebrow">AKTIVITAS ANDA</span><h2>Riwayat</h2><p class="muted">Lihat hasil lelang yang diikuti dan setiap perubahan saldo.</p></div><button class="btn ghost" id="h-reload"><span aria-hidden="true">↻</span> Muat ulang</button></header>
+      <div class="history-summary" id="h-summary"></div>
+      <div class="card tablecard"><div class="table-heading"><div><h3>Riwayat Lelang yang Diikuti</h3><p class="muted small">Hasil, bid terakhir, dan harga akhir setiap room.</p></div><span class="table-icon" aria-hidden="true">◷</span></div><div class="scrollx"><table><thead><tr><th>Room</th><th>Barang</th><th>Hasil</th><th>Bid terakhir saya</th><th>Harga akhir</th><th></th></tr></thead><tbody id="h-rooms"></tbody></table></div><div class="empty history-empty" id="h-empty" hidden><span class="empty-symbol">◷</span><b>Belum ada riwayat lelang</b><span>Room yang Anda ikuti akan tercatat di sini.</span></div></div>
+      <div class="card tablecard history-transactions"><div class="table-heading"><div><h3>Riwayat Perubahan Saldo</h3><p class="muted small">Catatan saldo awal, dana ditahan, dan hasil penyelesaian.</p></div><span class="table-icon" aria-hidden="true">₨</span></div><div class="scrollx"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Room</th><th class="right">Jumlah</th><th class="right">Saldo setelah</th><th class="right">Ditahan setelah</th></tr></thead><tbody id="h-tx"></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+<div class="modal" id="m-confirm" hidden><div class="card modal-card"><h3 id="c-title">Konfirmasi</h3><p id="c-text"></p><div class="actions"><button class="btn ghost" id="c-no">Batal</button><button class="btn primary" id="c-yes">Ya, lanjutkan</button></div></div></div>
+<div class="modal" id="m-detail" hidden><div class="card modal-card xl"><div class="dhead"><h3 id="d-title"></h3><button class="btn ghost sm" data-close>Tutup</button></div><div id="d-body"></div></div></div>
+<div class="modal mobile-account-modal" id="m-account" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden><div class="card modal-card account-card"><div class="dhead"><div><span class="eyebrow">PROFIL PESERTA</span><h3 id="account-title">Akun Anda</h3></div><button class="btn ghost sm" data-close>Tutup</button></div><div class="account-profile"><span class="profile-avatar" aria-hidden="true">AR</span><div><b id="account-name">—</b><span id="account-connection" class="muted small">Terhubung ke server</span></div></div><div class="account-balance"><span class="muted small">Saldo tersedia</span><b id="account-available">—</b></div><button class="btn danger account-logout" id="mobile-account-logout">Keluar dari akun</button></div></div>
+<div id="toast" hidden></div>
+<script src="script.js"></script></body></html>
