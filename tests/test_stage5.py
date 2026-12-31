@@ -16,7 +16,7 @@ class Peer:
     def __init__(self):
         self.events = []; self.net = NetworkClient(on_event=self.events.append); self.net.connect(host, config.SERVER_PORT)
     def req(self, a, d=None): return self.net.request(a, d or {})
-    def login(self, u, p="rahasia", role="user"): return self.req("LOGIN", {"username": u, "password": p, "role": role})
+    def login(self, u, p="Rahasia1!", role="user"): return self.req("LOGIN", {"username": u, "password": p, "role": role})
     def got(self, ev, pred=lambda d: True, t=3):
         end = time.time() + t
         while time.time() < end:
@@ -30,7 +30,7 @@ class Peer:
 
 sfx = uuid.uuid4().hex[:5]; N = {k: f"{k}_{sfx}" for k in "abcd"}
 adm = Peer(); adm.login(config.DEFAULT_ADMIN[0], config.DEFAULT_ADMIN[1], "admin")
-for n in N.values(): Peer().req("REGISTER", {"username": n, "password": "rahasia", "balance": "1000000"})
+for n in N.values(): Peer().req("REGISTER", {"username": n, "password": "Rahasia1!", "balance": "1000000"})
 mk = lambda n: adm.req("CREATE_ROOM", {"name": n})["data"]["room_id"]
 def item(rid, name): return adm.req("ADD_ITEM", dict(room_id=rid, name=name, description="Kondisi baik", start_price=300000, bid_step=10000, duration_sec=300))
 R1, R2, R3, R4, R5, R6 = (mk(f"Room{i}") for i in range(1, 7))
@@ -61,8 +61,8 @@ check("6. join room selesai ditolak", B.req("JOIN_ROOM", {"room_id": R5})["statu
 check("   join room tidak ada / ID rusak ditolak", B.req("JOIN_ROOM", {"room_id": 9999})["status"] == "ERROR" and B.req("JOIN_ROOM", {"room_id": "x"})["status"] == "ERROR")
 check("7. sesi Admin tidak bisa JOIN_ROOM", adm.req("JOIN_ROOM", {"room_id": R6})["status"] == "ERROR" and members(R6) == [])
 check("   akun Admin tidak bisa login sebagai peserta", Peer().login(config.DEFAULT_ADMIN[0], config.DEFAULT_ADMIN[1], "user")["status"] == "ERROR")
-check("   username 'Admin' / duplikat beda huruf ditolak saat registrasi", Peer().req("REGISTER", {"username": "Admin", "password": "rahasia", "balance": "1000000"})["status"] == "ERROR"
-      and Peer().req("REGISTER", {"username": N["a"].upper(), "password": "rahasia", "balance": "1000000"})["status"] == "ERROR")
+check("   username 'Admin' / duplikat beda huruf ditolak saat registrasi", Peer().req("REGISTER", {"username": "Admin", "password": "Rahasia1!", "balance": "1000000"})["status"] == "ERROR"
+      and Peer().req("REGISTER", {"username": N["a"].upper(), "password": "Rahasia1!", "balance": "1000000"})["status"] == "ERROR")
 # 8 real-time
 C.events.clear(); D.events.clear()
 check("8. B join -> A langsung menerima PARTICIPANT_JOINED", B.req("JOIN_ROOM", {"room_id": R1})["status"] == "SUCCESS"

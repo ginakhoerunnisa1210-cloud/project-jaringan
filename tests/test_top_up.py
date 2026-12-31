@@ -36,7 +36,7 @@ class Peer:
     def request(self, action, data=None):
         return self.net.request(action, data or {})
 
-    def login(self, username, password="rahasia", role="user"):
+    def login(self, username, password="Rahasia1!", role="user"):
         return self.request("LOGIN", {"username": username, "password": password, "role": role})
 
     def wait_event(self, name, predicate=lambda data: True, timeout=3):
@@ -107,12 +107,25 @@ def main():
             suffix = uuid.uuid4().hex[:8]
             user = "topup_" + suffix
             second_user = "other_" + suffix
+            identity_user = "Peserta & QA " + suffix
+            check("username non-karakter-akses akun diterima",
+                  anonymous.request("REGISTER", {
+                      "username": identity_user, "password": "Rahasia1!", "balance": "100",
+                  }).get("status") == "SUCCESS")
+            check("password lemah ditolak",
+                  anonymous.request("REGISTER", {
+                      "username": "weak_" + suffix, "password": "rahasiaku", "balance": "100",
+                  }).get("status") == "ERROR")
+            check("username duplikat tak peduli huruf besar/kecil ditolak",
+                  anonymous.request("REGISTER", {
+                      "username": identity_user.upper(), "password": "Rahasia1!", "balance": "100",
+                  }).get("status") == "ERROR")
             check("registrasi dua peserta berhasil",
                   anonymous.request("REGISTER", {
-                      "username": user, "password": "rahasia", "balance": "1000000",
+                      "username": user, "password": "Rahasia1!", "balance": "1000000",
                   }).get("status") == "SUCCESS"
                   and anonymous.request("REGISTER", {
-                      "username": second_user, "password": "rahasia", "balance": "1",
+                      "username": second_user, "password": "Rahasia1!", "balance": "1",
                   }).get("status") == "SUCCESS")
             check("dua Client dengan akun yang sama dapat login bersamaan",
                   first.login(user).get("status") == "SUCCESS"

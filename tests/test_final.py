@@ -19,7 +19,7 @@ def start_server():
 class Peer:
     def __init__(self): self.events = []; self.net = NetworkClient(on_event=self.events.append); self.net.connect("127.0.0.1", PORT)
     def req(self, a, d=None): return self.net.request(a, d or {})
-    def login(self, u, role="user", p="rahasia"): return self.req("LOGIN", {"username": u, "password": p, "role": role})
+    def login(self, u, role="user", p="Rahasia1!"): return self.req("LOGIN", {"username": u, "password": p, "role": role})
     def got(self, ev, pred=lambda d: True, t=3):
         end = time.time() + t
         while time.time() < end:
@@ -45,20 +45,20 @@ adm = Peer(); adm.login(config.DEFAULT_ADMIN[0], "admin", config.DEFAULT_ADMIN[1
 anon = Peer(); invalid = [None, "0", "-5", "12.5", "1e6", "abc", "", "١٢٣", 1000.5, -5, True, [1], {"x": 1}]
 rej = []
 for v in invalid:
-    pl = {"username": NAME["a"], "password": "rahasia"}
+    pl = {"username": NAME["a"], "password": "Rahasia1!"}
     if v is not None: pl["balance"] = v
     rej.append(anon.req("REGISTER", pl)["status"] == "ERROR")
 check("1. registrasi tanpa/dengan saldo tidak valid (0, negatif, desimal, huruf, float, bool, list) ditolak", all(rej) and sql("SELECT COUNT(*) FROM users")[0][0] == 0)
 for k, v in (("a", "1000000"), ("b", "1000000"), ("c", "300000"), ("d", "1000000"), ("e", "1000000"), ("f", "1000000"), ("g", "1000000"), ("h", "123456789012345678901234567890123456789")):
-    anon.req("REGISTER", {"username": NAME[k], "password": "rahasia", "balance": v})
+    anon.req("REGISTER", {"username": NAME[k], "password": "Rahasia1!", "balance": v})
 check("2. saldo awal tersimpan di database (+ transaksi INITIAL)", sql("SELECT bal,hold FROM users WHERE username=?", NAME["a"]) == [("1000000", "0")]
       and sql("SELECT kind,amount_txt FROM balance_transactions t JOIN users u ON u.id=t.user_id WHERE u.username=?", NAME["c"]) == [("INITIAL", "300000")])
 check("   nominal sangat besar (39 digit) tersimpan presisi", Peer().login(NAME["h"])["data"]["available"] == "123456789012345678901234567890123456789")
-check("   registrasi ulang username sama dengan saldo lain ditolak, saldo tetap", anon.req("REGISTER", {"username": NAME["a"], "password": "rahasia", "balance": "5"})["status"] == "ERROR" and money("a") == (1000000, 0))
+check("   registrasi ulang username sama dengan saldo lain ditolak, saldo tetap", anon.req("REGISTER", {"username": NAME["a"], "password": "Rahasia1!", "balance": "5"})["status"] == "ERROR" and money("a") == (1000000, 0))
 check("   endpoint manipulasi saldo lain tetap ditolak", all(p.req(a, {"username": NAME["a"], "amount": "999", "balance": "999"})["status"] == "ERROR" for p in (adm, Peer()) for a in ("SET_BALANCE", "UPDATE_BALANCE")))
 check("   TOP_UP hanya tersedia untuk peserta yang sudah login", adm.req("TOP_UP", {"amount": "999", "idempotency_key": str(uuid.uuid4())})["status"] == "ERROR"
       and Peer().req("TOP_UP", {"amount": "999", "idempotency_key": str(uuid.uuid4())})["status"] == "ERROR")
-check("   password tersimpan sebagai hash (bukan teks asli)", all("rahasia" not in h and "$" in h for (h,) in sql("SELECT password_hash FROM users")))
+check("   password tersimpan sebagai hash (bukan teks asli)", all("Rahasia1!" not in h and "$" in h for (h,) in sql("SELECT password_hash FROM users")))
 
 # ================= 3. LOGIN, ROOM, BARANG, JOIN =================
 A, B, C, D = Peer(), Peer(), Peer(), Peer()
@@ -139,6 +139,7 @@ check("    bid & chat setelah selesai ditolak", A.req("PLACE_BID", {"room_id": R
 check("    GET_ROOM_STATE menyertakan hasil pemenang", A.req("GET_ROOM_STATE", {"room_id": R1})["data"]["result"]["winner"] == winner)
 
 # ================= 11. TANPA BID & DIBATALKAN =================
+for p in (A, B, C): p.req("LEAVE_ROOM", {"room_id": R1})
 for p in (A, B, C): check_ok = p.req("JOIN_ROOM", {"room_id": R3})
 adm.req("START_AUCTION", {"room_id": R3}); for_p = [A, B, C]; [p.events.clear() for p in for_p]
 before = [money(k) for k in "abc"]; r = adm.req("END_AUCTION", {"room_id": R3})
@@ -154,6 +155,8 @@ check("    lelang dibatalkan: semua hold dilepas, tidak ada pemotongan, tanpa pe
 
 # ================= 12. TIMER + KONEKSI PUTUS + SERVER MATI/HIDUP (peserta D & E, saldo masih utuh) =================
 E = Peer(); E.login(NAME["e"]); D.req("LEAVE_ROOM", {"room_id": R2})
+C.req("LEAVE_ROOM", {"room_id": R1})
+C.req("LEAVE_ROOM", {"room_id": R3})
 for p in (D, E, C): p.req("JOIN_ROOM", {"room_id": R5})
 adm.req("START_AUCTION", {"room_id": R5}); T0 = time.time()
 D.req("PLACE_BID", {"room_id": R5, "amount": "310000"}); E.req("PLACE_BID", {"room_id": R5, "amount": "320000"})
@@ -169,7 +172,7 @@ check("    bid setelah server hidup kembali diterima (D 330.000), hold E dilepas
 check("23. timer habis: server menyelesaikan otomatis (TIMER), pemenang D, saldo dipotong", D2.got("AUCTION_ENDED", lambda d: d["reason"] == "TIMER" and d["winner"] == NAME["d"] and d["final_price"] == "330000", t=40)
       and E3.got("AUCTION_WINNER") and money("d") == (670000, 0) and money("e") == (1000000, 0) and sql("SELECT reason FROM auction_results WHERE room_id=?", R5) == [("TIMER",)])
 check("    selesai tepat sekali (1 hasil, 1 CHARGE) walau scheduler berjalan terus", sql("SELECT COUNT(*) FROM auction_results WHERE room_id=?", R5)[0][0] == 1 and sql("SELECT COUNT(*) FROM balance_transactions WHERE kind='CHARGE' AND room_id=?", R5)[0][0] == 1)
-D3 = Peer(); check("    login ulang setelah lelang selesai: tidak lagi dianggap berada di room aktif", D3.login(NAME["d"])["data"]["active_room"] is None)
+D3 = Peer(); check("    login ulang setelah lelang selesai: tetap terkunci sampai benar-benar keluar room", D3.login(NAME["d"])["data"]["active_room"] == R5)
 
 # ================= 13. RIWAYAT =================
 A3, B4, F2 = Peer(), Peer(), Peer(); A3.login(NAME["a"]); B4.login(NAME["b"]); F2.login(NAME["f"])

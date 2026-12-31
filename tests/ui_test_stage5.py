@@ -25,16 +25,18 @@ r1 = adm.request("CREATE_ROOM", {"name": "Lelang Laptop"})["data"]["room_id"]; a
 adm.request("ADD_ITEM", dict(room_id=r1, name="Laptop Gaming", description="RAM 16 GB, SSD 512 GB, kondisi mulus.", start_price=5000000, bid_step=100000, duration_sec=600,
                               photo_b64=base64.b64encode(png(640, 400)).decode()))
 for u in ("budi", "citra"):
-    c = NetworkClient(); c.connect("127.0.0.1", config.SERVER_PORT); c.request("REGISTER", {"username": u, "password": "rahasia", "balance": "1000000"}); c.close()
+    c = NetworkClient(); c.connect("127.0.0.1", config.SERVER_PORT); c.request("REGISTER", {"username": u, "password": "Rahasia1!", "balance": "1000000"}); c.close()
 
 SHIM = "window.pywebview={api:{connect:(h,p)=>window.__connect(h,p),request:(a,d)=>window.__request(a,d),poll:()=>window.__poll(),close:()=>window.__close()}};"
 def page(b, html):
     api = Api(); pg = b.new_page(viewport={"width": 1220, "height": 800}); logs = []
     pg.on("console", lambda m: logs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None); pg.on("pageerror", lambda e: logs.append(str(e)))
     for n, f in (("__connect", api.connect), ("__request", api.request), ("__poll", api.poll), ("__close", api.close)): pg.expose_function(n, f)
-    pg.add_init_script(SHIM); pg.goto("file://" + os.path.join(config.BASE_DIR, "frontend", html, "index.html")); return pg, api, logs
+    pg.add_init_script(SHIM); pg.goto("file://" + os.path.join(config.BASE_DIR, "frontend", html, "index.html"))
+    pg.fill("#port", str(config.SERVER_PORT))
+    return pg, api, logs
 def ui_login(pg, u):
-    pg.fill("#username", u); pg.fill("#password", "rahasia"); pg.click("#auth-btn"); pg.wait_for_selector("#app", state="visible")
+    pg.fill("#username", u); pg.fill("#password", "Rahasia1!"); pg.click("#auth-btn"); pg.wait_for_selector("#app", state="visible")
 def join(pg, room):
     pg.click(f".room:has-text('{room}') [data-act=join]"); pg.wait_for_selector("#v-wait", state="visible")
 cnt = lambda pg: pg.inner_text("#w-count")
@@ -47,11 +49,11 @@ with sync_playwright() as p:
     A.fill("#username", "admin"); A.fill("#password", config.DEFAULT_ADMIN[1]); A.click("#auth-btn"); A.wait_for_selector("#auth-msg", state="visible")
     check("akun Admin tidak bisa masuk sebagai peserta", "salah" in A.inner_text("#auth-msg") and A.is_hidden("#app"))
     A.click(".tab[data-mode=register]"); A.fill("#balance", "1000000"); A.fill("#username", "andi"); A.fill("#password", "abc"); A.fill("#confirm", "abc"); A.click("#auth-btn")
-    check("validasi: password terlalu pendek", "minimal 4" in A.inner_text("#auth-msg"))
-    A.fill("#password", "rahasia"); A.fill("#confirm", "beda"); A.click("#auth-btn"); check("validasi: konfirmasi password berbeda", "Konfirmasi" in A.inner_text("#auth-msg"))
-    A.fill("#confirm", "rahasia"); A.screenshot(path=os.path.join(OUT, "client-01-registrasi.png")); A.click("#auth-btn")
+    check("validasi: password terlalu pendek", "8-100" in A.inner_text("#auth-msg"))
+    A.fill("#password", "Rahasia1!"); A.fill("#confirm", "beda"); A.click("#auth-btn"); check("validasi: konfirmasi password berbeda", "Konfirmasi" in A.inner_text("#auth-msg"))
+    A.fill("#confirm", "Rahasia1!"); A.screenshot(path=os.path.join(OUT, "client-01-registrasi.png")); A.click("#auth-btn")
     A.wait_for_function("document.querySelector('#auth-msg').textContent.includes('Registrasi berhasil')")
-    A.fill("#password", "rahasia"); A.click("#auth-btn"); A.wait_for_selector("#app", state="visible")
+    A.fill("#password", "Rahasia1!"); A.click("#auth-btn"); A.wait_for_selector("#app", state="visible")
     check("registrasi + login peserta berhasil (sapaan & saldo dari server)", "andi" in A.inner_text("#greet") and "1.000.000" in A.inner_text("#bal"))
     A.wait_for_selector(".room"); t = A.inner_text("#rooms")
     check("dashboard: 2 room, status & info barang dari database", A.locator(".room").count() == 2 and "Menunggu Peserta" in t and "Menunggu Barang" in t and "Laptop Gaming" in t and "Rp5.000.000" in t)

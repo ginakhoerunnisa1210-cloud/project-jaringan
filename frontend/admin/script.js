@@ -70,7 +70,7 @@ function renderRooms() {
       <div><b>${esc(r.item)}</b><div class="muted small">${rp(r.start_price)} · +${rp(r.bid_step)} · ${Math.round(r.duration_sec / 60 * 10) / 10} mnt</div></div></div>`
       : '<span class="muted">Belum ada barang</span>';
     return `<tr><td>#${r.id}</td><td><b>${esc(r.name)}</b></td><td>${badge(r.status, r.display)}</td><td>${r.participants}</td><td>${item}</td>
-      <td><div class="act"><button class="btn sm ghost" data-act="detail" data-id="${r.id}">Detail</button><button class="btn sm ghost" data-act="who" data-id="${r.id}">Peserta</button>${r.status === "READY" && r.participants > 0 ? `<button class="btn sm primary" data-act="start" data-id="${r.id}">Mulai Lelang</button>` : ""}${!r.item && can ? `<button class="btn sm primary" data-act="item" data-id="${r.id}">Tambah Barang</button>` : ""}
+      <td><div class="act"><button class="btn sm ghost" data-act="detail" data-id="${r.id}">Detail</button><button class="btn sm ghost" data-act="who" data-id="${r.id}">Peserta</button><button class="btn sm ghost" data-act="share" data-id="${r.id}">Bagikan Room</button>${r.status === "READY" && r.participants > 0 ? `<button class="btn sm primary" data-act="start" data-id="${r.id}">Mulai Lelang</button>` : ""}${!r.item && can ? `<button class="btn sm primary" data-act="item" data-id="${r.id}">Tambah Barang</button>` : ""}
       ${can ? `<button class="btn sm danger" data-act="del" data-id="${r.id}">Hapus</button>` : ""}</div></td></tr>`;
   }).join("");
   document.querySelectorAll("[data-photo]").forEach(async el => {
@@ -80,10 +80,37 @@ function renderRooms() {
   });
 }
 
+/* ---------- bagikan room ---------- */
+let shareRoom = null;
+async function openShare(room, op = "get") {
+  shareRoom = room;
+  const r = await call("SHARE_ROOM", {room_id: room.id, op});
+  if (r.status !== "SUCCESS") return toast(r.message, true);
+  const d = r.data, on = d.state === "active";
+  $("#s-title").textContent = "Bagikan – " + room.name;
+  $("#s-state").textContent = {active: "Tautan aktif", revoked: "Tautan dicabut", none: "Belum ada tautan"}[d.state];
+  $("#s-active").hidden = !on; $("#s-create").hidden = on; $("#s-qr").hidden = true;
+  if (on) {
+    $("#s-url").value = d.url; $("#s-qr").src = "data:image/png;base64," + d.qr_b64;
+    $("#s-wa").href = "https://wa.me/?text=" + encodeURIComponent(`Ikuti lelang “${room.name}”: ${d.url}`);
+  }
+  $("#m-share").hidden = false;
+}
+$("#s-create").onclick = () => openShare(shareRoom, "create");
+$("#s-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#s-url").value); }
+  catch (e) { $("#s-url").select(); if (!document.execCommand("copy")) return toast("Gagal menyalin. Salin manual.", true); }
+  toast("URL disalin.");
+};
+$("#s-show").onclick = () => $("#s-qr").hidden = !$("#s-qr").hidden;
+$("#s-new").onclick = async () => { if (await confirmBox("Buat ulang tautan? Tautan lama tidak bisa dipakai lagi.")) openShare(shareRoom, "regenerate"); };
+$("#s-revoke").onclick = async () => { if (await confirmBox("Cabut tautan room ini?")) openShare(shareRoom, "revoke"); };
+
 /* ---------- aksi room ---------- */
 async function onRoomAction(e) {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const id = +b.dataset.id, room = rooms.find(r => r.id === id);
+  if (b.dataset.act === "share") return openShare(room);
   if (b.dataset.act === "item") return openItem(room);
   if (b.dataset.act === "who") return showPeople(id);
   if (b.dataset.act === "detail") return openDetail(id);

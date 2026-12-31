@@ -1,7 +1,7 @@
 """Live chat, saldo (hold), live auction, pemenang, riwayat. Mewarisi AuctionServer (Tahap 1-5) tanpa mengubahnya."""
 import re, socket, sqlite3, threading, time
 from shared import protocol
-from server import database as dbm, migrations
+from server import database as dbm, migrations, share
 from server.server import AuctionServer as BaseServer, Session, display_status
 
 MAXI = 2 ** 63 - 1
@@ -17,7 +17,21 @@ def parse_money(v):
     return None
 
 class FullServer(BaseServer):
-    USER_RE = re.compile(r"[A-Za-z0-9_.\-]{3,30}")
+    USER_RE = re.compile(r"[^\x00-\x1f\x7f]{3,30}")
+
+    @staticmethod
+    def password_error(password):
+        if not 8 <= len(password) <= 100:
+            return "Password harus 8-100 karakter."
+        if not re.search(r"[a-z]", password):
+            return "Password harus mengandung huruf kecil."
+        if not re.search(r"[A-Z]", password):
+            return "Password harus mengandung huruf besar."
+        if not re.search(r"[0-9]", password):
+            return "Password harus mengandung angka."
+        if not re.search(r"[^A-Za-z0-9]", password):
+            return "Password harus mengandung karakter khusus."
+        return None
 
     def __init__(self):
         super().__init__()
@@ -25,7 +39,9 @@ class FullServer(BaseServer):
         self.handlers.update({"TOP_UP": self.h_top_up, "SEND_MESSAGE": self.h_send_message, "GET_CHAT_HISTORY": self.h_chat_history, "PLACE_BID": self.h_place_bid,
                               "END_AUCTION": self.h_end_auction, "CANCEL_AUCTION": self.h_cancel_auction,
                               "GET_AUCTION_HISTORY": self.h_auction_history, "GET_BID_HISTORY": self.h_bid_history,
-                              "GET_BALANCE_HISTORY": self.h_balance_history})
+                              "GET_BALANCE_HISTORY": self.h_balance_history,
+                              "SHARE_ROOM": lambda s, req: share.share_room(self, s, req),
+                              "RESOLVE_SHARE": lambda s, req: share.resolve_share(self, s, req)})
 
     # ---------- util saldo ----------
     def _money(self, db, uid):
@@ -51,8 +67,9 @@ class FullServer(BaseServer):
     # ---------- registrasi + saldo awal ----------
     def h_register(self, s, req):
         d = req.get("data", {}); u = str(d.get("username", "")).strip(); p = str(d.get("password", ""))
-        if not self.USER_RE.fullmatch(u): return protocol.response(req, "ERROR", "Username 3-30 karakter: huruf, angka, titik, garis bawah, atau strip.")
-        if not 4 <= len(p) <= 100: return protocol.response(req, "ERROR", "Password harus 4-100 karakter.")
+        if not self.USER_RE.fullmatch(u): return protocol.response(req, "ERROR", "Username tidak boleh kosong, harus 3-30 karakter, dan tidak boleh mengandung karakter kontrol.")
+        password_error = self.password_error(p)
+        if password_error: return protocol.response(req, "ERROR", password_error)
         bal = parse_money(d.get("balance"))
         if bal is None or bal < 1: return protocol.response(req, "ERROR", "Saldo awal wajib diisi berupa angka bulat positif (tanpa titik, koma, atau huruf).")
         pw = dbm.hash_password(p)
@@ -81,7 +98,7 @@ class FullServer(BaseServer):
             bal, hold = int(row["bal"]), int(row["hold"])
             data.update(balance=str(bal), held=str(hold), available=str(bal - hold))
             with dbm.get_db() as db:
-                ar = db.execute("SELECT p.room_id FROM room_participants p JOIN rooms r ON r.id=p.room_id WHERE p.user_id=? AND r.status!='FINISHED' LIMIT 1", (s.user_id,)).fetchone()
+                ar = db.execute("SELECT p.room_id FROM room_participants p JOIN rooms r ON r.id=p.room_id WHERE p.user_id=? AND p.left_at IS NULL LIMIT 1", (s.user_id,)).fetchone()
             data["active_room"] = ar["room_id"] if ar else None
             if ar:
                 self._set_user_room(s.user_id, ar["room_id"])
@@ -106,27 +123,9 @@ class FullServer(BaseServer):
 
         duplicate = False
         with dbm.get_db(immediate=True) as db:
-            active_room = db.execute(
-                "SELECT r.id,r.name,r.status FROM room_participants p JOIN rooms r ON r.id=p.room_id "
-                "WHERE p.user_id=? AND r.status!='FINISHED' LIMIT 1",
-                (s.user_id,),
-            ).fetchone()
-            if active_room:
-                return protocol.response(req, "ERROR", "Tambah saldo hanya tersedia sebelum bergabung ke room. Keluar dari room terlebih dahulu.")
-            with self.lock:
-                session_rooms = {
-                    session.room_id for session in self.sessions
-                    if session.role == "user" and session.user_id == s.user_id and session.room_id is not None
-                }
-            if session_rooms:
-                placeholders = ",".join("?" for _ in session_rooms)
-                finished_room = db.execute(
-                    "SELECT r.name FROM room_participants p JOIN rooms r ON r.id=p.room_id "
-                    "WHERE p.user_id=? AND r.status='FINISHED' AND r.id IN (%s) LIMIT 1" % placeholders,
-                    (s.user_id, *session_rooms),
-                ).fetchone()
-                if finished_room:
-                    return protocol.response(req, "ERROR", "Keluar dari room yang selesai terlebih dahulu sebelum menambah saldo.")
+            # Satu-satunya sumber kebenaran: keanggotaan di database yang belum ditinggalkan.
+            if db.execute("SELECT 1 FROM room_participants WHERE user_id=? AND left_at IS NULL", (s.user_id,)).fetchone():
+                return protocol.response(req, "ERROR", "Tambah saldo terkunci. Tekan Keluar Room terlebih dahulu.")
 
             prior = db.execute(
                 "SELECT kind,amount_txt FROM balance_transactions WHERE user_id=? AND idempotency_key=?",
@@ -249,9 +248,12 @@ class FullServer(BaseServer):
     def h_leave_room(self, s, req):
         rid = self._rid(req)
         if s.role == "user" and rid is not None:
-            with dbm.get_db() as db:
+            with dbm.get_db(immediate=True) as db:
                 fin = db.execute("SELECT r.status FROM rooms r JOIN room_participants p ON p.room_id=r.id WHERE r.id=? AND p.user_id=?", (rid, s.user_id)).fetchone()
-            if fin and fin["status"] == "FINISHED":          # lelang selesai: cukup lepas dari ruang, riwayat tetap tersimpan
+                finished = bool(fin) and fin["status"] == "FINISHED"
+                if finished:   # baris tetap disimpan untuk riwayat; hanya ditandai sudah keluar
+                    db.execute("UPDATE room_participants SET left_at=COALESCE(left_at,CURRENT_TIMESTAMP) WHERE room_id=? AND user_id=?", (rid, s.user_id))
+            if finished:
                 self._set_user_room(s.user_id, None)
                 return protocol.response(req, "SUCCESS", "Kembali ke dashboard.")
         response = super().h_leave_room(s, req)

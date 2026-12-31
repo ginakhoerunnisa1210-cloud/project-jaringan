@@ -1,0 +1,12 @@
+[Unit]
+Description=Auction Room
+After=network.target
+[Service]
+User=auction
+WorkingDirectory=/opt/auction
+EnvironmentFile=/etc/auction.env
+ExecStart=/opt/auction/.venv/bin/python -m server.web
+StateDirectory=auction
+Restart=always
+[Install]
+WantedBy=multi-user.target

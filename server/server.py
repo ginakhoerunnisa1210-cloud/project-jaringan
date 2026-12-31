@@ -96,7 +96,7 @@ class AuctionServer:
                                  i.name AS item,i.start_price,i.bid_step,i.duration_sec,(i.photo_path IS NOT NULL) AS has_photo FROM rooms r LEFT JOIN items i ON i.room_id=r.id ORDER BY r.id DESC""").fetchall()
         rooms = [dict(r) for r in rows]; mine = set()
         if s.role == "user":
-            with dbm.get_db() as db: mine = {x[0] for x in db.execute("SELECT room_id FROM room_participants WHERE user_id=?", (s.user_id,))}
+            with dbm.get_db() as db: mine = {x[0] for x in db.execute("SELECT room_id FROM room_participants WHERE user_id=? AND left_at IS NULL", (s.user_id,))}
         for r in rooms: r["display"] = display_status(r["status"], r["participants"]); r["joined"] = int(r["id"] in mine)
         return protocol.response(req, "SUCCESS", data={"rooms": rooms})
 
@@ -278,7 +278,7 @@ class AuctionServer:
             if room["status"] == "FINISHED": return protocol.response(req, "ERROR", "Lelang di room ini sudah selesai.")
             if db.execute("SELECT 1 FROM room_participants WHERE room_id=? AND user_id=?", (rid, s.user_id)).fetchone():
                 return protocol.response(req, "ERROR", "Anda sudah terdaftar di room ini.")
-            other = db.execute("SELECT r.name FROM room_participants p JOIN rooms r ON r.id=p.room_id WHERE p.user_id=? AND r.status!='FINISHED'", (s.user_id,)).fetchone()
+            other = db.execute("SELECT r.name FROM room_participants p JOIN rooms r ON r.id=p.room_id WHERE p.user_id=? AND p.left_at IS NULL", (s.user_id,)).fetchone()
             if other: return protocol.response(req, "ERROR", "Anda masih terdaftar di room \u201c%s\u201d. Keluar dari room itu terlebih dahulu." % other["name"])
             db.execute("INSERT INTO room_participants(room_id,user_id) VALUES(?,?)", (rid, s.user_id))
             s.room_id = rid

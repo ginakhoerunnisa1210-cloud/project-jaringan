@@ -30,7 +30,7 @@ CLIENT_ACTIONS = frozenset({
     "REGISTER", "LOGIN", "GET_BALANCE", "TOP_UP", "GET_ROOMS", "GET_PHOTO",
     "JOIN_ROOM", "LEAVE_ROOM", "GET_PARTICIPANTS", "GET_ROOM_STATE",
     "GET_CHAT_HISTORY", "SEND_MESSAGE", "PLACE_BID", "GET_AUCTION_HISTORY",
-    "GET_BID_HISTORY", "GET_BALANCE_HISTORY",
+    "GET_BID_HISTORY", "GET_BALANCE_HISTORY", "RESOLVE_SHARE",
 })
 logger = logging.getLogger(__name__)
 
@@ -62,6 +62,8 @@ def discover_lan_ipv4():
 
 
 def _network_info():
+    if config.PUBLIC_BASE_URL:
+        return {"ip": None, "port": None, "url": config.PUBLIC_BASE_URL}
     address = discover_lan_ipv4()
     url = "http://%s:%s" % (address, config.WEB_PORT) if address else None
     return {"ip": address, "port": config.WEB_PORT, "url": url}
@@ -168,6 +170,13 @@ def create_app():
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.connection_limit = asyncio.Semaphore(MAX_CONNECTIONS)
+    attempts = {}   # IP -> waktu percobaan login/registrasi (60 detik terakhir)
+
+    def limited(ip):
+        now = time.monotonic()
+        recent = [t for t in attempts.get(ip, []) if now - t < 60]
+        attempts[ip] = recent + [now]
+        return len(recent) >= 20
 
     @app.middleware("http")
     async def add_security_headers(request, call_next):
@@ -192,6 +201,17 @@ def create_app():
                 raise RuntimeError("Template frontend/client/index.html tidak sesuai untuk Web Client.")
             source = source.replace(old, new, 1)
         return HTMLResponse(source)
+
+    @app.get("/health")
+    async def health():
+        return {"status": "ok"}
+
+    @app.get("/room/{token}", response_class=HTMLResponse)
+    async def room_page(token: str):
+        response = await client_page()
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
 
     @app.get("/manage", response_class=HTMLResponse)
     async def management_page():
@@ -309,6 +329,9 @@ def create_app():
                         error = "Ukuran data request terlalu besar."
                     elif action == "LOGIN" and data.get("role", "user") != "user":
                         error = "Web Client hanya menyediakan akses peserta."
+
+                    if not error and action in ("LOGIN", "REGISTER") and limited(websocket.client.host):
+                        error = "Terlalu banyak percobaan. Coba lagi dalam 1 menit."
 
                     if error:
                         response = {"status": "ERROR", "message": error}

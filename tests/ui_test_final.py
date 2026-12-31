@@ -34,8 +34,8 @@ def page(b, html, w=1280, h=900):
     return pg, logs
 def shot(pg, name, full=False): pg.screenshot(path=os.path.join(OUT, name), full_page=full)
 def register(pg, u, saldo):
-    pg.click(".tab[data-mode=register]"); pg.fill("#username", u); pg.fill("#password", "rahasia"); pg.fill("#confirm", "rahasia"); pg.fill("#balance", saldo); pg.click("#auth-btn")
-    pg.wait_for_function("document.querySelector('#auth-msg').textContent.includes('Registrasi berhasil')"); pg.fill("#password", "rahasia"); pg.click("#auth-btn"); pg.wait_for_selector("#app", state="visible")
+    pg.click(".tab[data-mode=register]"); pg.fill("#username", u); pg.fill("#password", "Rahasia1!"); pg.fill("#confirm", "Rahasia1!"); pg.fill("#balance", saldo); pg.click("#auth-btn")
+    pg.wait_for_function("document.querySelector('#auth-msg').textContent.includes('Registrasi berhasil')"); pg.fill("#password", "Rahasia1!"); pg.click("#auth-btn"); pg.wait_for_selector("#app", state="visible")
 def join(pg, room): pg.click(f".room:has-text('{room}') [data-act=join]"); pg.wait_for_selector("#v-wait", state="visible")
 txt = lambda pg, sel: pg.inner_text(sel)
 
@@ -54,10 +54,10 @@ with sync_playwright() as p:
     AD.wait_for_selector("tr:has-text('Headphone') img.thumb"); check("Admin membuat 2 room + barang + foto lewat UI (status Menunggu Peserta)", AD.locator("#rooms-body tr").count() == 2 and "Menunggu Peserta" in txt(AD, "#rooms-body")); shot(AD, "02-admin-room.png")
 
     # ---------- Peserta: registrasi dengan saldo awal ----------
-    A.click(".tab[data-mode=register]"); A.fill("#username", "andi"); A.fill("#password", "rahasia"); A.fill("#confirm", "rahasia"); A.click("#auth-btn")
+    A.click(".tab[data-mode=register]"); A.fill("#username", "andi"); A.fill("#password", "Rahasia1!"); A.fill("#confirm", "Rahasia1!"); A.click("#auth-btn")
     check("registrasi tanpa saldo ditolak (validasi UI)", "Saldo awal wajib" in txt(A, "#auth-msg"))
     A.fill("#balance", "12ab,3"); check("kolom saldo hanya menerima angka", A.input_value("#balance") == "123"); A.fill("#balance", "1000000"); shot(A, "03-client-registrasi.png")
-    A.click("#auth-btn"); A.wait_for_function("document.querySelector('#auth-msg').textContent.includes('Registrasi berhasil')"); A.fill("#password", "rahasia"); A.click("#auth-btn"); A.wait_for_selector("#app", state="visible")
+    A.click("#auth-btn"); A.wait_for_function("document.querySelector('#auth-msg').textContent.includes('Registrasi berhasil')"); A.fill("#password", "Rahasia1!"); A.click("#auth-btn"); A.wait_for_selector("#app", state="visible")
     register(B, "budi", "2000000"); register(C, "citra", "500000")
     check("saldo awal dari server tampil di dashboard (Andi Rp1.000.000, Budi Rp2.000.000)", "1.000.000" in txt(A, "#bal") and "2.000.000" in txt(B, "#bal") and "500.000" in txt(C, "#bal"))
     A.wait_for_function("document.querySelectorAll('.room').length===2"); A.wait_for_function("document.querySelector('.cover[data-photo]:not([data-photo=\"\"])')?.style.backgroundImage.includes('data:image')"); shot(A, "04-client-dashboard.png")
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     A.wait_for_function("!document.querySelector('#topup-message').hidden")
     check("UI Desktop menolak nominal tambah saldo nol", "positif" in txt(A, "#topup-message"))
     A.fill("#topup-amount", "250000"); A.click("#topup-submit")
-    A.wait_for_function("document.querySelector('#topup-available').textContent.includes('1.250.000')")
+    A.wait_for_function("document.querySelector('#bal').innerText.includes('1.250.000')")
     check("UI Desktop top-up memperbarui saldo tersedia dari Server",
           "1.250.000" in txt(A, "#bal") and "2.000.000" in txt(B, "#bal")
           and "500.000" in txt(C, "#bal"))
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     join(A, "Headphone"); join(B, "Headphone"); join(C, "Jam Tangan")
     check("top-up dinonaktifkan setelah JOIN ROOM",
           A.is_disabled("#topup-open")
-          and "Tambah saldo hanya tersedia sebelum bergabung ke room." in txt(A, "#topup-locked"))
+          and "Top-up dikunci selama Anda masih bergabung ke room." in txt(A, "#topup-locked"))
     A.wait_for_function("document.querySelector('#w-count').textContent==='2'")
     A.fill("#chat-input", "Saya ikut menawar."); A.click("#chat-form .primary"); B.wait_for_function("document.querySelector('#chat-log').innerText.includes('Saya ikut menawar.')")
     AD.locator("tr", has_text="Headphone").locator("[data-act=detail]").click(); AD.wait_for_function("document.querySelector('#dt-chat').innerText.includes('Saya ikut menawar.')")
@@ -125,7 +125,7 @@ with sync_playwright() as p:
     check("setelah selesai: bid & chat ditutup", A.is_disabled("#chat-input") and AD.is_disabled("#dt-chat-input"))
     check("tambah saldo tetap terkunci pada halaman hasil sebelum keluar room",
           A.is_disabled("#topup-open")
-          and "Tambah saldo hanya tersedia sebelum bergabung ke room." in txt(A, "#topup-locked"))
+          and "Top-up dikunci selama Anda masih bergabung ke room." in txt(A, "#topup-locked"))
     A.click("#leave"); A.wait_for_selector("#v-dashboard", state="visible")
     check("keluar dari room mengaktifkan kembali top-up",
           not A.is_disabled("#topup-open") and "Tambah Saldo" in txt(A, "#topup-open"))

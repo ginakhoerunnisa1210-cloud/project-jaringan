@@ -19,7 +19,7 @@ A = NetworkClient(); A.connect(host, config.SERVER_PORT)
 A.request("LOGIN", {"username": config.DEFAULT_ADMIN[0], "password": config.DEFAULT_ADMIN[1], "role": "admin"})
 U = NetworkClient(); U.connect(host, config.SERVER_PORT)
 un = "p_" + uuid.uuid4().hex[:6]
-U.request("REGISTER", {"username": un, "password": "rahasia", "balance": "1000000"}); U.request("LOGIN", {"username": un, "password": "rahasia", "balance": "1000000"})
+U.request("REGISTER", {"username": un, "password": "Rahasia1!", "balance": "1000000"}); U.request("LOGIN", {"username": un, "password": "Rahasia1!", "balance": "1000000"})
 mk = lambda n: A.request("CREATE_ROOM", {"name": n})["data"]["room_id"]
 item = lambda rid, **kw: {**dict(room_id=rid, name="Headphone Wireless", description="Kondisi baik", start_price=300000, bid_step=10000, duration_sec=300), **kw}
 r1, r2, r3 = mk("R1"), mk("R2"), mk("R3")

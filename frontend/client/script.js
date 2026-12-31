@@ -22,11 +22,12 @@ function confirmBox(text, title) {
 function setMode(m) {
   mode = m; document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
   $("#confirm-wrap").hidden = $("#bal-wrap").hidden = m !== "register"; $("#auth-btn").textContent = m === "login" ? "Masuk" : "Daftar"; authMsg("");
+  $("#password-hint").hidden = m !== "register";
 }
 function setView(v) {
   document.querySelectorAll(".nav").forEach(b => b.classList.toggle("active", b.dataset.view === v));
   for (const x of ["dashboard", "wait", "history"]) $("#v-" + x).hidden = x !== v;
-  $("#nav-wait").hidden = !curId; if (v === "history") loadHistory();
+  $("#nav-wait").hidden = !curId; if (v === "history") loadHistory(); if (v === "dashboard") loadTopups();
 }
 async function photo(id) {
   if (!photos[id]) { const r = await call("GET_PHOTO", {room_id: id}); if (r.status === "SUCCESS") photos[id] = `data:${r.data.mime};base64,${r.data.photo_b64}`; }
@@ -41,16 +42,34 @@ function setConn(ok) {
   updateTopUpAvailability();
 }
 
+async function loadTopups() {
+  const r = await call("GET_BALANCE_HISTORY"), el = $("#topup-history");
+  if (r.status !== "SUCCESS") { el.textContent = "Riwayat belum bisa dimuat."; return; }
+  el.innerHTML = r.data.transactions.filter(x => x.kind === "TOP_UP").map(x =>
+    `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0"><span>${when(x.created_at)}</span><b>+${rp(x.amount)}</b></div>`).join("") || "Belum ada penambahan saldo.";
+}
 function updateTopUpAvailability() {
   const joined = activeRoomId !== null && activeRoomId !== undefined;
-  $("#topup-open").disabled = joined;
-  $("#topup-locked").hidden = !joined;
+  const openButton = $("#topup-open");
+  if (openButton) openButton.disabled = joined;
+  const lockedMessage = $("#topup-locked");
+  if (lockedMessage) lockedMessage.hidden = !joined;
   if (joined) {
-    $("#topup-form").hidden = true;
-    $("#topup-amount").value = "";
-    $("#topup-message").hidden = true;
+    const form = $("#topup-form");
+    if (form) form.hidden = true;
+    if ($("#topup-amount")) $("#topup-amount").value = "";
+    if ($("#topup-message")) $("#topup-message").hidden = true;
     topUpKey = null;
   }
+}
+
+function passwordError(password) {
+  if (password.length < 8 || password.length > 100) return "Password harus 8-100 karakter.";
+  if (!/[a-z]/.test(password)) return "Password harus mengandung huruf kecil.";
+  if (!/[A-Z]/.test(password)) return "Password harus mengandung huruf besar.";
+  if (!/[0-9]/.test(password)) return "Password harus mengandung angka.";
+  if (!/[^A-Za-z0-9]/.test(password)) return "Password harus mengandung karakter khusus.";
+  return "";
 }
 
 function newTopUpKey() {
@@ -62,21 +81,14 @@ function newTopUpKey() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/* ---------- login / registrasi ---------- */
-function init() {
-  document.querySelectorAll(".tab").forEach(b => b.onclick = () => setMode(b.dataset.mode));
-  const desktop = window.matchMedia("(min-width: 761px)").matches;
-  $(".participant-details").open = desktop;
-  $(".chat-card").open = desktop;
-  $("#mobile-account").onclick = () => { $("#m-account").hidden = false; };
-  $("#mobile-account-logout").onclick = () => $("#logout").click();
-  $("#balance").oninput = e => e.target.value = e.target.value.replace(/\D/g, "");
-  $("#topup-open").onclick = () => {
-    if (activeRoomId !== null) return;
-    $("#topup-message").hidden = true;
-    $("#topup-form").hidden = false;
-    $("#topup-amount").focus();
-  };
+function openTopUpForm() {
+  if (activeRoomId !== null) return;
+  $("#topup-message").hidden = true;
+  $("#topup-form").hidden = false;
+  $("#topup-amount").focus();
+}
+
+function setupTopUpForm() {
   $("#topup-cancel").onclick = () => {
     $("#topup-form").hidden = true;
     $("#topup-amount").value = "";
@@ -101,6 +113,7 @@ function init() {
     button.disabled = true;
     button.textContent = "Memproses...";
     const result = await call("TOP_UP", {amount, idempotency_key: topUpKey});
+    if (result.status === "SUCCESS") loadTopups();
     if (result.status === "SUCCESS") {
       bal = {...bal, ...result.data};
       renderBalance();
@@ -116,12 +129,27 @@ function init() {
     button.disabled = false;
     button.textContent = "Konfirmasi tambah saldo";
   };
+}
+
+/* ---------- login / registrasi ---------- */
+function init() {
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  const desktop = window.matchMedia("(min-width: 761px)").matches;
+  $(".participant-details").open = desktop;
+  $(".chat-card").open = desktop;
+  document.addEventListener("click", e => {
+    if (e.target.closest("#topup-open")) openTopUpForm();
+  });
+  $("#mobile-account").onclick = () => { $("#m-account").hidden = false; };
+  $("#mobile-account-logout").onclick = () => $("#logout").click();
+  $("#balance").oninput = e => e.target.value = e.target.value.replace(/\D/g, "");
   $("#auth-form").onsubmit = async e => {
     e.preventDefault(); authMsg("");
     const u = $("#username").value.trim(), p = $("#password").value, host = $("#host").value.trim(), port = $("#port").value;
-    if (u.length < 3) return authMsg("Username minimal 3 karakter.");
-    if (p.length < 4) return authMsg("Password minimal 4 karakter.");
+    if (u.length < 3 || u.length > 30 || /[\x00-\x1f\x7f]/.test(u)) return authMsg("Username harus 3-30 karakter dan tidak boleh mengandung karakter kontrol.");
     if (mode === "register") {
+      const passwordValidation = passwordError(p);
+      if (passwordValidation) return authMsg(passwordValidation);
       if (p !== $("#confirm").value) return authMsg("Konfirmasi password tidak sama.");
       if (!/^[1-9][0-9]*$/.test($("#balance").value)) return authMsg("Saldo awal wajib diisi dengan angka bulat positif.");
     }
@@ -182,6 +210,21 @@ async function enter(data) {
   activeRoomId = data.active_room ?? null; updateTopUpAvailability();
   await loadRooms(); if (data.active_room) await openRoom(data.active_room);
   if (!polling) { polling = true; setInterval(pump, 400); }
+  loadTopups();
+  await openShared();
+}
+async function openShared() {
+  const m = location.pathname.match(/^\/room\/([\w-]+)$/); if (!m) return;
+  const r = await call("RESOLVE_SHARE", {token: m[1]});
+  if (r.status !== "SUCCESS") return toast(r.message, true);
+  const {id, name, status} = r.data;
+  if (activeRoomId === id) return openRoom(id);
+  if (status === "RUNNING") return toast(`Lelang di room “${name}” sudah berlangsung.`, true);
+  if (status === "FINISHED") return toast(`Lelang di room “${name}” sudah selesai.`, true);
+  if (!(await confirmBox(`Gabung ke room “${name}”?`, "Undangan room"))) return;
+  const j = await call("JOIN_ROOM", {room_id: id});
+  if (j.status !== "SUCCESS") return toast(j.message, true);
+  curId = id; activeRoomId = id; updateTopUpAvailability(); chat = []; applyState(j.data); renderRoom(); setView("wait"); loadChat(); loadRooms();
 }
 
 /* ---------- dashboard ---------- */
@@ -190,11 +233,13 @@ function renderBalance() {
   const items = [
     ["Saldo total", bal.balance, "Total dana pada akun peserta.", '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>'],
     ["Saldo ditahan", bal.held, "Dana yang sedang digunakan untuk bid.", '<svg viewBox="0 0 24 24"><path d="M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>'],
-    ["Saldo tersedia", bal.available, "Dana yang dapat digunakan untuk menawar.", '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8m-4-4v8"/></svg>']
+    ["Saldo tersedia", bal.available, "Dana yang dapat digunakan untuk menawar.", '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8m-4-4v8"/></svg>', "available"]
   ];
-  $("#bal").innerHTML = items.map(([l, v, desc, icon]) => `<div class="stat"><span class="stat-icon" aria-hidden="true">${icon}</span><div class="stat-copy"><b>${rp(v)}</b><span>${l}</span><small>${desc}</small></div></div>`).join("");
+  $("#bal").innerHTML = items.map(([l, v, desc, icon, key]) => `<div class="stat${key ? " stat-available" : ""}"${key ? ' data-stat="available"' : ""}><span class="stat-icon" aria-hidden="true">${icon}</span><div class="stat-copy"><b>${rp(v)}</b><span>${l}</span><small>${desc}</small>${key ? '<button type="button" class="btn primary sm stat-topup" id="topup-open">Tambah Saldo</button><span class="topup-locked" id="topup-locked" hidden>Top-up dikunci selama Anda masih bergabung ke room.</span><form class="topup-form" id="topup-form" hidden><label for="topup-amount">Nominal tambah saldo (Rp)<input id="topup-amount" inputmode="numeric" autocomplete="off" placeholder="Masukkan nominal positif"></label><div class="topup-form-actions"><button type="button" class="btn ghost" id="topup-cancel">Batal</button><button type="submit" class="btn primary" id="topup-submit">Konfirmasi tambah saldo</button></div><div class="err" id="topup-message" hidden></div></form>' : ""}</div></div>`).join("");
+  setupTopUpForm();
+  $("#topup-open").onclick = openTopUpForm;
   $("#account-available").textContent = rp(bal.available);
-  $("#topup-available").textContent = rp(bal.available);
+  updateTopUpAvailability();
 }
 async function loadBalance() { const b = await call("GET_BALANCE"); if (b.status === "SUCCESS") { bal = b.data; renderBalance(); renderHint(); } }
 async function loadRooms() {

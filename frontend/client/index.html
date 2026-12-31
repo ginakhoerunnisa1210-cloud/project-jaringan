@@ -22,8 +22,8 @@
         <div class="auth-heading"><span class="eyebrow">SELAMAT DATANG</span><h2>Masuk ke akun Anda</h2><p class="muted">Lanjutkan ke ruang lelang pilihan Anda.</p></div>
         <div class="tabs"><button type="button" class="tab active" data-mode="login">Masuk</button><button type="button" class="tab" data-mode="register">Daftar</button></div>
         <div class="row2"><label>IP Server<input id="host" value="127.0.0.1" required></label><label>Port<input id="port" type="number" value="5555" required></label></div>
-        <label class="field-icon">Username<input id="username" required placeholder="Masukkan username" autocomplete="username"></label>
-        <label class="field-icon">Password<input id="password" type="password" required placeholder="Masukkan password" autocomplete="current-password"></label>
+        <label class="field-icon">Username<input id="username" required placeholder="Masukkan username" autocomplete="username"><span class="hint" id="username-hint">3-30 karakter; gunakan nama identitas yang mudah dikenali.</span></label>
+        <label class="field-icon">Password<input id="password" type="password" required placeholder="Masukkan password" autocomplete="current-password"><span class="hint" id="password-hint" hidden>8-100 karakter, dengan huruf besar, huruf kecil, angka, dan karakter khusus.</span></label>
         <label id="confirm-wrap" class="field-icon" hidden>Ulangi password<input id="confirm" type="password" placeholder="Konfirmasi password" autocomplete="new-password"></label>
         <label id="bal-wrap" hidden>Saldo awal (Rp)<input id="balance" inputmode="numeric" placeholder="mis. 5000000"><span class="hint">Ditentukan satu kali saat mendaftar, tidak dapat diubah, dan tidak ada fitur top up.</span></label>
         <div id="auth-msg" class="err" hidden></div>
@@ -47,11 +47,7 @@
       <header class="page-header"><div><span class="eyebrow">AREA PESERTA</span><h2 id="greet"></h2><p class="muted">Pantau saldo dan temukan ruang lelang yang sedang berlangsung.</p></div><div class="header-actions"><div class="connection-pill"><span class="connection-dot"></span><span id="server-label">Server aktif</span></div><button class="btn ghost" id="reload"><span aria-hidden="true">↻</span> Muat ulang</button></div></header>
       <div class="section-heading"><div><span class="eyebrow">RINGKASAN AKUN</span><h3>Saldo Anda</h3></div><span class="muted small">Informasi saldo diperbarui dari server</span></div>
       <div class="stats" id="bal"></div>
-      <div class="card topup-panel" id="topup-panel">
-        <div class="topup-copy"><span class="topup-icon" aria-hidden="true">＋</span><div><b>Perlu saldo tambahan?</b><span>Saldo tersedia: <strong id="topup-available">—</strong></span></div></div>
-        <div class="topup-actions"><button type="button" class="btn primary" id="topup-open">Tambah Saldo</button><span class="topup-locked" id="topup-locked" hidden>Tambah saldo hanya tersedia sebelum bergabung ke room.</span></div>
-        <form class="topup-form" id="topup-form" hidden><label for="topup-amount">Nominal tambah saldo (Rp)<input id="topup-amount" inputmode="numeric" autocomplete="off" placeholder="Masukkan nominal positif"></label><div class="topup-form-actions"><button type="button" class="btn ghost" id="topup-cancel">Batal</button><button type="submit" class="btn primary" id="topup-submit">Konfirmasi tambah saldo</button></div><div class="err" id="topup-message" hidden></div></form>
-      </div>
+      <div class="card"><h3>Riwayat Tambah Saldo</h3><div id="topup-history" class="muted small" style="max-height:220px;overflow:auto">Memuat...</div></div>
       <div class="section-heading rooms-heading"><div><span class="eyebrow">TEMUKAN LELANG</span><h3>Daftar Room Lelang</h3><p class="muted">Pilih room untuk melihat detail barang dan bergabung dalam penawaran.</p></div><span class="section-count" id="room-count"></span></div>
       <div class="rooms" id="rooms"></div>
     </section>

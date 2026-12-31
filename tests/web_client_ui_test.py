@@ -108,14 +108,14 @@ def main():
             page.set_viewport_size({"width": 390, "height": 844})
             username = "browser_" + uuid.uuid4().hex[:6]
             page.fill("#username", username)
-            page.fill("#password", "rahasia")
-            page.fill("#confirm", "rahasia")
+            page.fill("#password", "Rahasia1!")
+            page.fill("#confirm", "Rahasia1!")
             page.fill("#balance", "1000000")
             page.click("#auth-btn")
             page.wait_for_function(
                 "document.querySelector('#auth-msg').textContent.includes('Registrasi berhasil')"
             )
-            page.fill("#password", "rahasia")
+            page.fill("#password", "Rahasia1!")
             page.click("#auth-btn")
             page.wait_for_selector("#app:not([hidden])")
             check("registrasi dan login berhasil dari browser HP", page.locator("#me").inner_text() == username)
@@ -138,7 +138,7 @@ def main():
             page.fill("#topup-amount", "5000000")
             page.click("#topup-submit")
             page.wait_for_function(
-                "document.querySelector('#topup-available').textContent.includes('6.000.000')"
+                "document.querySelector('#bal').innerText.includes('6.000.000')"
             )
             check("Web Client HP berhasil tambah saldo melalui Server",
                   "6.000.000" in page.locator("#bal").inner_text())
@@ -151,9 +151,10 @@ def main():
             page.wait_for_selector("#v-wait:not([hidden])")
             check("peserta masuk ke ruang tunggu melalui UI web",
                   "Room Browser" in page.locator("#w-title").inner_text())
+            page.wait_for_function("document.querySelector('#topup-open').disabled")
             check("tambah saldo dikunci setelah JOIN ROOM di Web Client HP",
                   page.locator("#topup-open").is_disabled()
-                  and "Tambah saldo hanya tersedia sebelum bergabung ke room."
+                  and "Top-up dikunci selama Anda masih bergabung ke room."
                   in page.locator("#topup-locked").inner_text())
             page.click("#leave")
             page.wait_for_selector("#m-confirm:not([hidden])")
@@ -162,10 +163,11 @@ def main():
             check("tambah saldo aktif kembali setelah LEAVE ROOM",
                   page.locator("#topup-open").is_enabled())
             page.click("#topup-open")
+            page.wait_for_selector("#topup-form:not([hidden])")
             page.fill("#topup-amount", "1")
             page.click("#topup-submit")
             page.wait_for_function(
-                "document.querySelector('#topup-available').textContent.includes('6.000.001')"
+                "document.querySelector('#bal').innerText.includes('6.000.001')"
             )
             check("Web Client dapat menambah saldo lagi setelah keluar dari room",
                   "6.000.001" in page.locator("#bal").inner_text())

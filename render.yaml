@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: auction-room
+    runtime: python
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: python -m server.web
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: AUCTION_WEB_HOST
+        value: 0.0.0.0
+      - key: AUCTION_SERVER_HOST
+        value: 127.0.0.1
+      - key: AUCTION_TCP_CONNECT_HOST
+        value: 127.0.0.1
+      - key: AUCTION_PUBLIC_BASE_URL
+        sync: false
+      - key: AUCTION_ADMIN_PASSWORD
+        sync: false
+      - key: AUCTION_DB_PATH
+        value: /tmp/auction.db
+      - key: AUCTION_UPLOAD_DIR
+        value: /tmp/uploads
+

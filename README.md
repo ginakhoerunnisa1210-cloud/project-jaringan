@@ -27,7 +27,7 @@ Hanya untuk menjalankan tes UI: `pip install playwright && playwright install ch
 | Server TCP + Web Client | `python -m server.web` | Memulai Server TCP dan Web Server. Jika Server TCP sudah berjalan, gateway menggunakannya tanpa membuat Auction Manager/database kedua. TCP port 5555, Web port 8000 |
 | Server TCP saja | `python -m server.main` | Untuk alur desktop atau menjalankan Server terpisah. Database & folder upload dibuat otomatis, migrasi otomatis |
 | QR / alamat peserta | Buka `http://127.0.0.1:8000/manage` di laptop | Menampilkan URL LAN dan QR yang diperbarui saat alamat jaringan berubah |
-| Admin | `python -m server.admin` | Isi IP server, port 5555, admin / admin123 |
+| Admin | `python -m server.admin` | Lokal/testing: isi IP server, port 5555, admin / admin123. Jangan gunakan kredensial default pada production. |
 | Peserta desktop | `python -m client.app` | Isi IP server; tab **Daftar** untuk akun baru (wajib isi saldo awal) |
 | Peserta HP | Pindai QR pada halaman `/manage` | Browser membuka Web Client; tidak perlu instal aplikasi |
 
@@ -54,7 +54,7 @@ ruang tunggu + chat → Admin buka **Detail** lalu **Mulai Lelang** → peserta 
 timer habis / Admin **Akhiri** → hasil pemenang (saldo dipotong) → menu **Riwayat** di Admin dan Peserta.
 
 ## Aturan penting
-- **Saldo**: ditetapkan peserta sekali saat registrasi; tidak ada top up atau edit (Client maupun Admin). Disimpan sebagai TEXT desimal + `int` Python → nominal sangat besar tetap presisi (maks. 1000 digit); JS memakai BigInt.
+- **Saldo**: saldo awal ditetapkan peserta saat registrasi. Peserta dapat menambah saldo melalui top-up ketika tidak berada di room; top-up dikunci saat bergabung dan setelah lelang selesai sampai peserta benar-benar keluar room. Tidak ada persetujuan Admin untuk top-up. Saldo disimpan sebagai TEXT desimal + `int` Python → nominal sangat besar tetap presisi (maks. 1000 digit); JS memakai BigInt.
 - **Hold**: hanya penawar tertinggi yang dananya ditahan; dikalahkan → dilepas; menaikkan bid sendiri → hanya selisih; menang → dipotong; batal → dilepas.
 - **Bid bersamaan**: bid diserialkan (kunci server + transaksi SQLite `BEGIN IMMEDIATE`); lelang selesai **tepat sekali**.
 - **Timer**: durasi dihitung server (`end_epoch` di database); Client menampilkan sisa waktu dari server. Server mati → lelang lanjut setelah server hidup (yang sudah lewat waktu diselesaikan saat start).
@@ -77,9 +77,42 @@ python tests/web_client_test.py                      # integrasi Web Client pada
 python tests/web_client_ui_test.py                   # browser HP, chat, bid, dan ukuran layar
 ```
 
+Untuk persiapan hosting, lihat [docs/RENDER.md](docs/RENDER.md).
+
 ## Keterbatasan (jujur)
 - Jendela PyWebView native **belum dibuka** di lingkungan pengembangan (tanpa layar). UI diuji di Chromium headless memakai kelas `Api` yang sama (`client/bridge.py`) ke server TCP asli. Coba `python -m server.admin` / `python -m client.app` di komputer Anda.
 - Komunikasi **tidak dienkripsi** (TCP polos): password dikirim apa adanya lewat jaringan (di database tersimpan hash scrypt). Gunakan hanya di LAN tepercaya; TLS belum dibuat. Belum ada pembatasan percobaan login (anti brute-force).
 - Web Client menggunakan HTTP/WebSocket tanpa TLS untuk demo jaringan lokal; gunakan hanya pada Wi-Fi/hotspot tepercaya. Jangan meneruskan port ke Internet.
 - Web Client diuji di Chromium headless pada 390×844, 1280×720, dan 1366×768; perangkat Android/Chrome fisik serta koneksi Wi-Fi eksternal belum diuji dari lingkungan ini.
 - Tidak ada perpanjangan waktu otomatis (anti-sniping) maupun hak Admin mengubah saldo (sesuai aturan).
+
+## Hosting online dan share room
+
+Bagian ini berlaku untuk production dan menggantikan petunjuk LAN di atas.
+
+Arsitektur: Browser -> HTTPS/WSS (Caddy) -> `server.web` -> TCP 127.0.0.1 -> logika lelang -> SQLite.
+
+Butuh VPS (atau layanan dengan proses persisten, WebSocket, dan disk persisten). Shared hosting PHP biasa tidak cocok.
+
+### Deploy (Ubuntu)
+1. Arahkan DNS domain ke IP VPS. Pasang Python 3, python3-venv, dan Caddy.
+2. `sudo useradd -r auction`, salin proyek ke `/opt/auction`, lalu di folder itu: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+3. Salin `.env.example` ke `/etc/auction.env` (chmod 600), isi domain dan password Admin (minimal 12 karakter).
+4. Pindahkan data lama (saat aplikasi mati): `auction.db` ke `/var/lib/auction/`, foto ke `/var/lib/auction/uploads/`, lalu `chown -R auction: /var/lib/auction`.
+5. Salin `deploy/auction.service` ke `/etc/systemd/system/`, lalu `systemctl enable --now auction`.
+6. Salin `deploy/Caddyfile` ke `/etc/caddy/Caddyfile` (ganti domain), lalu `systemctl reload caddy`. HTTPS dan WSS otomatis.
+7. Firewall: buka hanya 22, 80, 443.
+
+### Admin Desktop dari jarak jauh
+Buka tunnel terenkripsi: `ssh -L 5555:127.0.0.1:5555 user@server`, lalu di Admin Desktop isi IP `127.0.0.1` port `5555`.
+
+### Membagikan room
+Admin: Room Lelang -> Bagikan Room -> Buat tautan -> salin, QR, atau WhatsApp.
+Peserta: buka tautan -> daftar/masuk -> konfirmasi gabung.
+
+### Development lokal
+`python -m server.web` dan `python -m server.admin`, tanpa `AUCTION_PUBLIC_BASE_URL`.
+
+### Backup dan restore
+Backup: `sqlite3 /var/lib/auction/auction.db ".backup backup.db"` dan salin folder `uploads`.
+Restore: hentikan service, hapus `auction.db-wal` dan `auction.db-shm`, ganti `auction.db`, kembalikan `uploads`, jalankan lagi.

@@ -235,16 +235,16 @@ def main():
                 (first, names[0], "1000000"), (second, names[1], "2000000"),
             ):
                 registered = peer.request("REGISTER", {
-                    "username": username, "password": "rahasia", "balance": balance,
+                    "username": username, "password": "Rahasia1!", "balance": balance,
                 })
                 check("registrasi Web Client menyimpan saldo awal", registered.get("status") == "SUCCESS")
-                logged_in = peer.request("LOGIN", {"username": username, "password": "rahasia"})
+                logged_in = peer.request("LOGIN", {"username": username, "password": "Rahasia1!"})
                 check("login Web Client berhasil", logged_in.get("status") == "SUCCESS"
                       and logged_in["data"]["available"] == balance)
             mirror = TcpPeer(tcp_port)
             peers.append(mirror)
             mirror_login = mirror.request("LOGIN", {
-                "username": names[0], "password": "rahasia", "role": "user",
+                "username": names[0], "password": "Rahasia1!", "role": "user",
             })
             check("Client Desktop dapat login bersamaan dengan Web Client pada akun yang sama",
                   mirror_login.get("status") == "SUCCESS")

@@ -10,10 +10,10 @@ def check(name, cond): print(("PASS " if cond else "FAIL ") + name); assert cond
 c = NetworkClient(); c.connect(host, config.SERVER_PORT)
 check("belum login ditolak", c.request("GET_ROOMS")["status"] == "ERROR")
 u = "tes_" + uuid.uuid4().hex[:6]
-check("registrasi", c.request("REGISTER", {"username": u, "password": "rahasia", "balance": "1000000"})["status"] == "SUCCESS")
-check("registrasi duplikat ditolak", c.request("REGISTER", {"username": u, "password": "rahasia", "balance": "1000000"})["status"] == "ERROR")
+check("registrasi", c.request("REGISTER", {"username": u, "password": "Rahasia1!", "balance": "1000000"})["status"] == "SUCCESS")
+check("registrasi duplikat ditolak", c.request("REGISTER", {"username": u, "password": "Rahasia1!", "balance": "1000000"})["status"] == "ERROR")
 check("password salah ditolak", c.request("LOGIN", {"username": u, "password": "salah"})["status"] == "ERROR")
-r = c.request("LOGIN", {"username": u, "password": "rahasia"})
+r = c.request("LOGIN", {"username": u, "password": "Rahasia1!"})
 check("login peserta + saldo dari server", r["status"] == "SUCCESS" and int(r["data"]["available"]) == config.DEFAULT_BALANCE)
 check("peserta tak bisa buat room", c.request("CREATE_ROOM", {"name": "X"})["status"] == "ERROR")
 

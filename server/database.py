@@ -52,5 +52,12 @@ def init_db():
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript(SCHEMA)
         u, p = config.DEFAULT_ADMIN
-        if not db.execute("SELECT 1 FROM admin WHERE username=?", (u,)).fetchone():
+        new = config.ADMIN_PASSWORD
+        row = db.execute("SELECT password_hash FROM admin WHERE username=?", (u,)).fetchone()
+        if config.PRODUCTION and (len(new) < 12 or new == p):
+            raise RuntimeError("Isi AUCTION_ADMIN_PASSWORD (minimal 12 karakter) sebelum menjalankan production.")
+        if row and new and verify_password(p, row[0]):
+            db.execute("UPDATE admin SET password_hash=? WHERE username=?", (hash_password(new), u))
+        p = new or p
+        if not row:
             db.execute("INSERT INTO admin(username,password_hash) VALUES(?,?)", (u, hash_password(p)))

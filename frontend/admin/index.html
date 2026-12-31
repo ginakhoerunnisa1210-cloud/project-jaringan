@@ -66,6 +66,12 @@
 </form></div>
 <div class="modal" id="m-people" hidden><div class="card modal-card"><h3>Peserta – <span id="people-room"></span></h3>
   <div id="people-list"></div><div class="actions"><button type="button" class="btn ghost" data-close>Tutup</button></div></div></div>
+<div class="modal" id="m-share" hidden><div class="card modal-card"><h3 id="s-title"></h3><p class="muted" id="s-state"></p>
+  <div id="s-active"><label>URL publik untuk peserta<input id="s-url" readonly></label>
+    <div class="actions" style="flex-wrap:wrap"><button type="button" class="btn primary" id="s-copy">Salin URL</button><button type="button" class="btn ghost" id="s-show">Tampilkan QR Code</button><a class="btn ghost" id="s-wa" target="_blank" rel="noopener">Bagikan ke WhatsApp</a></div>
+    <img id="s-qr" alt="QR Code room" style="display:block;width:220px;max-width:100%;margin:12px auto" hidden>
+    <div class="actions"><button type="button" class="btn ghost" id="s-new">Buat ulang tautan</button><button type="button" class="btn danger" id="s-revoke">Cabut tautan</button></div></div>
+  <div class="actions"><button type="button" class="btn primary" id="s-create">Buat tautan</button><button type="button" class="btn ghost" data-close>Tutup</button></div></div></div>
 <div class="modal" id="m-confirm" hidden><div class="card modal-card"><h3 id="c-title">Konfirmasi</h3><p id="c-text"></p><div class="actions"><button class="btn ghost" id="c-no">Batal</button><button class="btn primary" id="c-yes">Ya, lanjutkan</button></div></div></div>
 <div class="modal" id="m-detail" hidden><div class="card modal-card xl">
   <div class="dhead"><div><h3 id="dt-title" style="display:inline"></h3> <span id="dt-badge"></span></div><button type="button" class="btn ghost sm" data-close>Tutup</button></div>
